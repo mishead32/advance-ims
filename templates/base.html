@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+{% set _icon = c.slug if (c is defined and c and c.slug in ('bodyzone','spakora')) else 'app' %}
+<link rel="icon" href="{{ url_for('static', filename='icons/' ~ _icon ~ '.ico') }}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='icons/' ~ _icon ~ '-32.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/' ~ _icon ~ '-180.png') }}">
+<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+<meta name="theme-color" content="#0a0c14">
 <title>{% block title %}{{ APP_NAME }}{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">

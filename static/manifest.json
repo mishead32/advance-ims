@@ -1,0 +1,12 @@
+{
+  "name": "Advance Inventory Management System - Bodyzone & SPA Kora",
+  "short_name": "Inventory",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0c14",
+  "theme_color": "#0a0c14",
+  "icons": [
+    {"src": "/static/icons/app-180.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "/static/icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

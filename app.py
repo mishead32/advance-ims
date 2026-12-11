@@ -882,6 +882,11 @@ def cron_backup():
     return jsonify(ok=True, started=True)
 
 
+@app.route("/favicon.ico")
+def favicon():
+    return send_file(os.path.join(app.static_folder, "icons", "app.ico"), mimetype="image/x-icon", max_age=86400)
+
+
 @app.route("/health")
 def health():
     return "ok"
