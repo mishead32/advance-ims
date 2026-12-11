@@ -66,7 +66,39 @@ def suggested_order(stock, req):
     return max(0, math.ceil(req - stock))
 
 
+# ---- small in-memory cache: a month's figures are worked out once and reused until any
+# stock entry or item changes (the app runs as one process, so this is safe).
+_cache = {}
+_version = [0]
+
+
+def _bump(session, *args):
+    for obj in list(session.new) + list(session.dirty) + list(session.deleted):
+        if isinstance(obj, (Txn, Item)):
+            _version[0] += 1
+            _cache.clear()
+            return
+
+
+def install_cache_invalidation():
+    from sqlalchemy import event
+    from sqlalchemy.orm import Session
+    event.listen(Session, "before_flush", _bump)
+
+
 def month_summary(company, ym):
+    key = (company.id, ym, today(), _version[0])
+    hit = _cache.get(key)
+    if hit is not None:
+        return hit
+    res = _month_summary(company, ym)
+    if len(_cache) > 200:
+        _cache.clear()
+    _cache[key] = res
+    return res
+
+
+def _month_summary(company, ym):
     start, end, ndays = month_bounds(ym)
     items = (Item.query.filter_by(company_id=company.id, active=True)
              .order_by(Item.sort, Item.id).all())
@@ -116,6 +148,33 @@ def balance(item_id, upto=None):
     if upto:
         q = q.filter(Txn.date <= upto)
     return round(sum(t.signed_qty for t in q.all()), 3)
+
+
+def available_for_out_all(item_ids, on_date):
+    """Same as available_for_out, for many items with a single database query."""
+    ids = list(item_ids)
+    by_item = defaultdict(list)
+    if ids:
+        for t in (Txn.query.filter(Txn.item_id.in_(ids), Txn.deleted.is_(False))
+                  .order_by(Txn.date, Txn.id).all()):
+            by_item[t.item_id].append(t)
+    return {i: _available(by_item.get(i, []), on_date) for i in ids}
+
+
+def _available(txns, on_date):
+    running = 0.0
+    at_date = None
+    min_after = None
+    for t in txns:
+        if t.date > on_date and at_date is None:
+            at_date = running
+        running += t.signed_qty
+        if t.date >= on_date:
+            min_after = running if min_after is None else min(min_after, running)
+    if at_date is None:
+        at_date = running
+    candidates = [at_date] + ([min_after] if min_after is not None else [])
+    return max(0.0, round(min(candidates), 3))
 
 
 def available_for_out(item_id, on_date):

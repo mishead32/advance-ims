@@ -1,6 +1,6 @@
 // Animated 3D background: floating translucent "stock boxes" (three.js).
 // If three.js cannot load (no internet), the page simply keeps its gradient background.
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 
 const canvas = document.getElementById("bg3d");
 if (canvas && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

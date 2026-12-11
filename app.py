@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta
 from functools import wraps
 
 from dotenv import load_dotenv
+from sqlalchemy.orm import joinedload
 
 load_dotenv()
 
@@ -60,8 +61,27 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.environ.get("RENDER") is not None,
+    SEND_FILE_MAX_AGE_DEFAULT=timedelta(days=30),
+    COMPRESS_MIMETYPES=["text/html", "text/css", "application/javascript", "text/javascript",
+                        "application/json", "image/svg+xml"],
+    COMPRESS_MIN_SIZE=600,
 )
 db.init_app(app)
+stock.install_cache_invalidation()
+try:
+    from flask_compress import Compress
+    Compress(app)  # pages travel ~8x smaller
+except ImportError:
+    pass
+ASSET_V = os.environ.get("RENDER_GIT_COMMIT", "")[:8] or str(int(time.time()))
+
+
+@app.url_defaults
+def _static_version(endpoint, values):
+    """Adds ?v=<deploy> to static files so browsers can cache them for 30 days
+    and still get the new version right after every update."""
+    if endpoint == "static" and "v" not in values:
+        values["v"] = ASSET_V
 APP_URL = os.environ.get("APP_URL", "").rstrip("/")
 CRON_KEY = os.environ.get("CRON_KEY", "")
 SEED_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed", "dec2026_seed.json")
@@ -375,7 +395,7 @@ def consumption(slug):
     c = get_company(slug)
     items = _items_for(c)
     on = _parse_date(request.values.get("date")) or stock.today()
-    avail = {it.id: stock.available_for_out(it.id, on) for it in items}
+    avail = stock.available_for_out_all([it.id for it in items], on)
     if request.method == "POST":
         lines, errors = [], []
         for it in items:
@@ -433,7 +453,7 @@ def history(slug):
         q = q.filter(Txn.kind == kind)
     if not request.args.get("deleted"):
         q = q.filter(Txn.deleted.is_(False))
-    rows = q.order_by(Txn.date.desc(), Txn.id.desc()).limit(500).all()
+    rows = q.options(joinedload(Txn.item), joinedload(Txn.attachment), joinedload(Txn.creator)).order_by(Txn.date.desc(), Txn.id.desc()).limit(500).all()
     return render_template("history.html", c=c, rows=rows, kind=kind)
 
 

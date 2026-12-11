@@ -1,0 +1,17 @@
+# Keeps the free Render website awake during working hours (8:00 AM - 10:00 PM India time),
+# so pages open fast instead of waiting ~1 minute for the server to wake up.
+# Uses the APP_URL secret (see the guide, Part F). Night hours are left to sleep to save
+# Render's free monthly hours.
+name: Keep website awake (working hours)
+on:
+  schedule:
+    - cron: "*/10 2-16 * * *"   # every 10 min, 02:30-16:30 UTC = 08:00-22:00 IST
+  workflow_dispatch: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" --max-time 90 "$APP_URL/health" || true
