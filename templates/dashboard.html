@@ -23,7 +23,7 @@
   <a class="btn primary" href="{{ url_for('consumption', slug=c.slug) }}">📋 Daily consumption (with register photo)</a>
   <a class="btn" href="{{ url_for('history', slug=c.slug) }}">🕘 History</a>
   <a class="btn" href="{{ url_for('uploads', slug=c.slug) }}">🧾 Bills &amp; register photos</a>
-  <a class="btn" href="{{ url_for('export', slug=c.slug, month=s.month) }}">⬇ Excel</a>
+  <a class="btn" href="{{ url_for('company_reports', slug=c.slug) }}">📊 Reports</a>
   {% if me.is_admin %}
   <a class="btn" href="{{ url_for('stock_count', slug=c.slug) }}">🔢 Physical stock count</a>
   <a class="btn" href="{{ url_for('admin_items', slug=c.slug) }}">✎ Items</a>

@@ -13,14 +13,14 @@
   <tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Details</th><th>Proof</th><th>By</th>{% if me.is_admin %}<th></th>{% endif %}</tr>
   {% for t in rows %}
   <tr style="{{ 'opacity:.45;text-decoration:line-through' if t.deleted }}">
-    <td>{{ t.date.strftime('%d %b %Y') }}</td>
+    <td>{{ t.date|dmy }}</td>
     <td><span class="kind {{ t.kind }}">{{ {'IN':'NEW STOCK','OUT':'USED','ADJ':'COUNT ADJ','OPEN':'OPENING'}[t.kind] }}</span></td>
     <td><b>{{ t.item.name }}</b><br><span class="note">{{ t.item.code }}</span></td>
     <td><b>{{ ('%+g'|format(t.qty)) if t.kind=='ADJ' else (t.qty|qty) }}</b> {{ t.item.unit }}</td>
     <td class="note">{% if t.vendor %}Vendor: {{ t.vendor }}<br>{% endif %}{% if t.bill_no %}Bill: {{ t.bill_no }}{% if t.amount %} · ₹{{ t.amount|qty }}{% endif %}<br>{% endif %}{{ t.note or '' }}
       {% if t.deleted %}<br><b>Deleted:</b> {{ t.delete_reason }}{% endif %}</td>
     <td>{% if t.attachment %}<a class="btn sm" href="{{ url_for('view_file', aid=t.attachment_id) }}" target="_blank">{{ '🧾 Bill' if t.attachment.kind=='bill' else '📸 Register' }}</a>{% else %}<span class="note">–</span>{% endif %}</td>
-    <td class="note">{{ t.creator.name if t.creator else 'Import' }}<br>{{ t.created_at.strftime('%d %b %H:%M') }} UTC</td>
+    <td class="note">{{ t.creator.name if t.creator else 'Import' }}<br>{{ t.created_at|dmyt }}</td>
     {% if me.is_admin %}<td>{% if not t.deleted and t.kind != 'OPEN' %}
       <form method="post" action="{{ url_for('delete_txn', slug=c.slug, tid=t.id) }}" onsubmit="const r=prompt('Reason for removing this entry?'); if(!r) return false; this.reason.value=r;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="reason">

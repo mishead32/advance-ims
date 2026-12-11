@@ -87,7 +87,7 @@
     {% for p in open_prs %}{% set it = pr_items.get(p.item_id) %}
     <tr><td>{{ comp_names.get(p.company_id, '') }}</td><td>{{ it.name if it else p.item_id }}</td>
       <td><span class="pill {{ p.level }}">{{ p.level|upper }}</span></td><td>{{ p.qty|qty }}</td><td>{{ p.run_ref }}</td>
-      <td>{{ p.created_at.strftime('%d %b %Y') }}</td>
+      <td>{{ p.created_at|dmyt }}</td>
       <td><form method="post" action="{{ url_for('autopilot_reset', pid=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm">Close</button></form></td></tr>
     {% endfor %}
   </table></div>

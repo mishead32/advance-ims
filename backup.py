@@ -16,6 +16,7 @@ import requests
 from sqlalchemy import func, text
 
 import mailer
+import reports
 import stock
 import storage
 from models import Attachment, Company, Item, Setting, Txn, User, db
@@ -143,14 +144,14 @@ def _sheet_tabs():
     users = {u.id: u.username for u in User.query.all()}
     comps = {c.id: c.name for c in Company.query.all()}
     tx = [["ID", "Company", "Date", "Type", "Item code", "Item", "Qty", "Unit", "Vendor", "Bill no",
-           "Amount", "Note", "Entered by", "Entered at (UTC)", "Deleted", "Delete reason", "Proof file"]]
+           "Amount", "Note", "Entered by", "Entered at", "Deleted", "Delete reason", "Proof file"]]
     for t in (Txn.query.order_by(Txn.date, Txn.id).all()):
         a = t.attachment
-        tx.append([t.id, comps.get(t.company_id, ""), t.date.isoformat(), t.kind,
+        tx.append([t.id, comps.get(t.company_id, ""), t.date.strftime("%d/%m/%Y"), t.kind,
                    t.item.code if t.item else "", t.item.name if t.item else "", t.qty,
                    t.item.unit if t.item else "", t.vendor or "", t.bill_no or "", t.amount or "",
                    t.note or "", users.get(t.created_by, ""),
-                   t.created_at.strftime("%Y-%m-%d %H:%M") if t.created_at else "",
+                   reports.dmy_time(t.created_at),
                    "YES" if t.deleted else "", t.delete_reason or "",
                    (a.backup_url or "") if a else ""])
     tabs["Transactions"] = tx
@@ -189,7 +190,7 @@ def run_backup():
         for a in todo:
             try:
                 data = _read_file(a)
-                name = f"{a.created_at:%Y-%m-%d} {a.kind} #{a.id}{os.path.splitext(a.storage_path)[1]}"
+                name = f"{a.created_at:%d-%m-%Y} {a.kind} #{a.id}{os.path.splitext(a.storage_path)[1]}"
                 r = _call({"action": "backup_file", "folder": [comps.get(a.company_id, "other"), a.kind,
                                                                a.created_at.strftime("%Y-%m")],
                            "name": name, "mime": a.mime or "application/octet-stream",
@@ -221,6 +222,6 @@ def nightly(app_url=""):
     except Exception:
         db.session.rollback()
         log.exception("Storage warning failed")
-    Setting.put("backup_last", f"{datetime.now(stock.IST):%d %b %Y %I:%M %p}: {msg}")
+    Setting.put("backup_last", f"{datetime.now(stock.IST):%d/%m/%Y %I:%M %p}: {msg}")
     db.session.commit()
     return msg

@@ -15,7 +15,7 @@
     {% if a.mime and a.mime.startswith('image/') and a.mime not in ['image/heic','image/heif'] %}
       <img loading="lazy" src="{{ url_for('view_file', aid=a.id) }}" alt="">
     {% else %}<div class="pdf">{{ '📄' if a.mime == 'application/pdf' else '🖼' }}</div>{% endif %}
-    <div class="c"><b>{{ 'Bill' if a.kind=='bill' else 'Register' }}</b> · {{ ts[0].date.strftime('%d %b %Y') if ts else a.created_at.strftime('%d %b %Y') }}<br>
+    <div class="c"><b>{{ 'Bill' if a.kind=='bill' else 'Register' }}</b> · {{ ts[0].date|dmy if ts else a.created_at|dmy }}<br>
       <span class="note">{{ ts|length }} item(s){% if ts and ts[0].vendor %} · {{ ts[0].vendor }}{% endif %}</span></div>
   </a>
 {% else %}<p class="note">No uploads yet.</p>{% endfor %}

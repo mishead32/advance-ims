@@ -8,7 +8,7 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="card">
     <div class="form-head">
-      <div><label>Date received</label><input class="input" type="date" name="date" max="{{ today }}" value="{{ form.get('date', today) }}" required></div>
+      <div><label>Date received</label><input class="input" type="date" data-dmy name="date" max="{{ today }}" value="{{ form.get('date', today) }}" required></div>
       <div><label>Vendor / shop</label><input class="input" name="vendor" value="{{ form.get('vendor','') }}" placeholder="e.g. ABC Traders"></div>
       <div><label>Bill number</label><input class="input" name="bill_no" value="{{ form.get('bill_no','') }}"></div>
       <div><label>Bill amount (₹, optional)</label><input class="input" name="amount" inputmode="decimal" value="{{ form.get('amount','') }}"></div>

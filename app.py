@@ -20,6 +20,7 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template, r
 import autopilot  # noqa: E402
 import backup  # noqa: E402
 import mailer  # noqa: E402
+import reports  # noqa: E402
 import stock  # noqa: E402
 import storage  # noqa: E402
 from models import AlertLog, Attachment, Company, Item, PurchaseReq, Setting, Txn, User, db  # noqa: E402
@@ -186,7 +187,7 @@ def get_company(slug):
 
 @app.context_processor
 def inject():
-    return dict(me=g.get("user"), STATUS_LABEL=stock.STATUS_LABEL, today=stock.today(),
+    return dict(me=g.get("user"), STATUS_LABEL=stock.STATUS_LABEL, today=stock.today(), timedelta=timedelta,
                 using_supabase=storage.using_supabase())
 
 
@@ -196,6 +197,16 @@ def fmt_qty(v):
         return ""
     v = float(v)
     return f"{int(v)}" if v == int(v) else f"{v:.2f}".rstrip("0").rstrip(".")
+
+
+@app.template_filter("dmy")
+def tf_dmy(d):
+    return reports.dmy(d)
+
+
+@app.template_filter("dmyt")
+def tf_dmyt(dt):
+    return reports.dmy_time(dt)
 
 
 @app.template_filter("monthname")
@@ -295,11 +306,7 @@ def dashboard(slug):
 # ------------------------------------------------------------------ entries
 
 def _parse_date(value):
-    try:
-        d = datetime.strptime(value, "%Y-%m-%d").date()
-    except (TypeError, ValueError):
-        return None
-    return d
+    return reports.parse(value)
 
 
 def _items_for(c):
@@ -382,7 +389,7 @@ def consumption(slug):
             if q <= 0:
                 errors.append(f"{it.name}: quantity must be a number above 0.")
             elif q > avail[it.id] + 1e-9:
-                errors.append(f"{it.name}: only {fmt_qty(avail[it.id])} {it.unit} in stock on {on:%d %b} "
+                errors.append(f"{it.name}: only {fmt_qty(avail[it.id])} {it.unit} in stock on {on:%d/%m/%Y} "
                               f"- you entered {fmt_qty(q)}. Add the purchase first or correct the quantity.")
             else:
                 lines.append((it, q))
@@ -472,6 +479,38 @@ def uploads(slug):
     for t in Txn.query.filter(Txn.attachment_id.in_([a.id for a in atts] or [0])).all():
         linked.setdefault(t.attachment_id, []).append(t)
     return render_template("uploads.html", c=c, atts=atts, linked=linked, kind=kind)
+
+
+# ------------------------------------------------------------------ reports
+
+@app.route("/c/<slug>/reports")
+@login_required
+def company_reports(slug):
+    c = get_company(slug)
+    key = request.args.get("r", "")
+    d1 = _parse_date(request.args.get("from")) or reports.default_range()[0]
+    d2 = _parse_date(request.args.get("to")) or reports.default_range()[1]
+    if d2 < d1:
+        d1, d2 = d2, d1
+    if (d2 - d1).days > reports.MAX_DAYS:
+        d1 = d2 - timedelta(days=reports.MAX_DAYS)
+        flash(f"Period shortened to {reports.MAX_DAYS} days.", "error")
+    res = None
+    if key in reports.NAMES:
+        if request.args.get("format") == "xlsx":
+            base = APP_URL or request.url_root.rstrip("/")
+            res = reports.run(key, c, d1, d2, lambda ep, **kw: base + url_for(ep, **kw))
+            return send_file(reports.to_xlsx(res, c, d1, d2), as_attachment=True,
+                             download_name=f"{c.slug}-{key}-{d1:%d%m%Y}-{d2:%d%m%Y}.xlsx",
+                             mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        res = reports.run(key, c, d1, d2, url_for)
+    months = []
+    m = c.start_month
+    while m <= stock.current_month():
+        months.append(m)
+        m = stock.shift_month(m, 1)
+    return render_template("reports.html", c=c, key=key, res=res, d1=d1, d2=d2,
+                           reports_list=reports.REPORTS, months=list(reversed(months)))
 
 
 # ------------------------------------------------------------------ Excel export (old IMS layout)
@@ -796,7 +835,7 @@ def daily_reminder():
     if total == 0:
         return False, 0
     reds = sum(1 for _, rows in sections for r in rows if r["status"] == stock.RED)
-    subject = f"Stock reminder: {reds} RED, {total - reds} YELLOW items - {stock.today():%d %b %Y}"
+    subject = f"Stock reminder: {reds} RED, {total - reds} YELLOW items - {stock.today():%d/%m/%Y}"
     ok = mailer.send(subject, mailer.stock_alert_html(sections, APP_URL, "Daily stock reminder"))
     return ok, total
 

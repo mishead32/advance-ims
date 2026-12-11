@@ -5,7 +5,7 @@
 <h1 class="fade-in">Daily consumption</h1>
 <p class="sub">Enter what was used and upload a photo of the signed register for that day. The photo is required.</p>
 <form method="get" class="card" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px">
-  <div><label>Consumption date</label><input class="input" type="date" name="date" max="{{ today }}" value="{{ on }}" onchange="this.form.submit()"></div>
+  <div><label>Consumption date</label><input class="input" type="date" data-dmy name="date" max="{{ today }}" value="{{ on }}" onchange="this.form.submit()"></div>
   <p class="note" style="margin:0 0 8px">"In stock" below is the quantity available on this date.</p>
 </form>
 <form method="post" enctype="multipart/form-data" data-once>
@@ -14,7 +14,7 @@
   <div class="card">
     <label class="upload">
       <input type="file" name="register" accept="image/*,application/pdf" capture="environment" required>
-      <div class="big">📸</div><b>Upload sign register photo ({{ on.strftime('%d %b %Y') }})</b>
+      <div class="big">📸</div><b>Upload sign register photo ({{ on|dmy }})</b>
       <div class="note fname">Take a clear photo of the signed register page. Up to 10 MB.</div>
     </label>
     <img class="preview" alt="Register preview">

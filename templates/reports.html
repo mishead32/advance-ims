@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block crumb %}/ <a href="{{ url_for('home') }}">Companies</a> / <a href="{{ url_for('dashboard', slug=c.slug) }}">{{ c.name }}</a> / Reports{% endblock %}
+{% block content %}
+<div class="fade-in dhead" style="margin-bottom:14px">
+  <img class="dlogo" src="{{ url_for('static', filename='img/' ~ c.slug ~ '.png') }}" alt="" onerror="this.remove()">
+  <div><h1>Reports</h1><div class="note">{{ c.name }} · choose a report and the period</div></div>
+</div>
+
+<form method="get" class="card rep-filter">
+  <div class="rep-field" style="flex:2 1 280px"><label>Report</label>
+    <select class="input" name="r" required>
+      <option value="">- choose a report -</option>
+      {% for k, n, ic in reports_list %}<option value="{{ k }}" {{ 'selected' if k == key }}>{{ ic }} {{ n }}</option>{% endfor %}
+    </select></div>
+  <div class="rep-field"><label>From (DD/MM/YYYY)</label>
+    <input class="input" type="date" data-dmy name="from" value="{{ d1.isoformat() }}" max="{{ today }}"></div>
+  <div class="rep-field"><label>To (DD/MM/YYYY)</label>
+    <input class="input" type="date" data-dmy name="to" value="{{ d2.isoformat() }}" max="{{ today }}"></div>
+  <div class="rep-field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn primary">Show report</button></div>
+  <div class="quick">
+    {% set t = today %}
+    <a class="chip" href="?r={{ key }}&from={{ t.isoformat() }}&to={{ t.isoformat() }}">Today</a>
+    <a class="chip" href="?r={{ key }}&from={{ (t - timedelta(days=6)).isoformat() }}&to={{ t.isoformat() }}">Last 7 days</a>
+    <a class="chip" href="?r={{ key }}&from={{ t.replace(day=1).isoformat() }}&to={{ t.isoformat() }}">This month</a>
+    <a class="chip" href="?r={{ key }}&from={{ (t.replace(day=1) - timedelta(days=1)).replace(day=1).isoformat() }}&to={{ (t.replace(day=1) - timedelta(days=1)).isoformat() }}">Last month</a>
+  </div>
+</form>
+
+{% if not res %}
+<div class="rep-grid">
+  {% for k, n, ic in reports_list %}
+  <a class="rep-card" href="?r={{ k }}&from={{ d1.isoformat() }}&to={{ d2.isoformat() }}"><span class="ic">{{ ic }}</span><b>{{ n }}</b></a>
+  {% endfor %}
+</div>
+<div class="card" style="margin-top:16px">
+  <h2>Monthly stock sheet (old IMS layout)</h2>
+  <p class="note">The full month in your old IMS Excel format, with colours.</p>
+  <form method="get" action="{{ url_for('export', slug=c.slug) }}" style="display:flex;gap:8px;flex-wrap:wrap">
+    <select class="input" name="month" style="width:200px">{% for m in months %}<option value="{{ m }}">{{ m|monthname }}</option>{% endfor %}</select>
+    <button class="btn">⬇ Download Excel</button>
+  </form>
+</div>
+{% else %}
+<div class="card">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+    <div><h2 style="margin:0">{{ res.title }}</h2>
+      <div class="note">{{ c.name }} · {{ d1|dmy }} to {{ d2|dmy }}</div></div>
+    <div class="actions">
+      <a class="btn" href="?r={{ key }}&from={{ d1.isoformat() }}&to={{ d2.isoformat() }}&format=xlsx">⬇ Download Excel</a>
+      <button class="btn" type="button" onclick="window.print()">🖨 Print</button>
+      <a class="btn ghost" href="{{ url_for('company_reports', slug=c.slug, **{'from': d1.isoformat(), 'to': d2.isoformat()}) }}">All reports</a>
+    </div>
+  </div>
+  <div class="rep-sum">{% for k, v in res.summary %}<div><span>{{ k }}</span><b>{{ v }}</b></div>{% endfor %}</div>
+  <p class="note">{{ res.note }}</p>
+  {% if res.rows %}
+  <div class="tablewrap"><table class="ims rep">
+    <thead><tr>{% for lbl, al in res.columns %}<th class="{{ 'left' if al == 'l' }}">{{ lbl }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in res.rows %}<tr>
+      {% for v in r %}{% set al = res.columns[loop.index0][1] %}
+      <td class="{{ 'left' if al == 'l' }} {{ 'num' if al == 'r' }}">
+        {%- if v is mapping and v.link %}<a class="btn sm" href="{{ v.link }}" target="_blank" rel="noopener">{{ v.v }}</a>
+        {%- elif v is mapping and v.pill %}<span class="pill {{ v.pill }}">{{ v.v }}</span>
+        {%- elif v is number %}{{ v|qty }}{% else %}{{ v }}{% endif -%}
+      </td>{% endfor %}
+    </tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}
+    <div class="empty">Nothing found for {{ d1|dmy }} to {{ d2|dmy }}.</div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

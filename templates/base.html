@@ -6,6 +6,8 @@
 <title>{% block title %}GCS Advance IMS{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/themes/dark.css">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 {% block head %}{% endblock %}
 </head>
@@ -38,5 +40,16 @@
 <script type="module" src="{{ url_for('static', filename='js/bg3d.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 {% block scripts %}{% endblock %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script>
+// Every date box shows and accepts DD/MM/YYYY (the value sent is still a normal date).
+document.querySelectorAll("input[data-dmy]").forEach(function (el) {
+  if (!window.flatpickr) return;
+  var auto = el.getAttribute("onchange"); el.removeAttribute("onchange");
+  flatpickr(el, {dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", altInputClass: el.className,
+    allowInput: true, disableMobile: true, maxDate: el.getAttribute("max") || null,
+    onChange: function () { if (auto && el.form) el.form.submit(); }});
+});
+</script>
 </body>
 </html>

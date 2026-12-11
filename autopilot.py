@@ -236,7 +236,7 @@ def sync_company(c, app_url="", force=False):
         if val:
             answers[q["label"]] = val
     reds = sum(1 for r in new if r["status"] == stock.RED)
-    ref = f"{c.name} - low stock {stock.today():%d %b %Y} ({len(new)} item{'s' if len(new) > 1 else ''}"
+    ref = f"{c.name} - low stock {stock.today():%d/%m/%Y} ({len(new)} item{'s' if len(new) > 1 else ''}"
     ref += f", {reds} RED)" if reds else ")"
     body = {"answers": answers, "reference": ref[:200]}
     if s["branches"].get(c.slug):
@@ -268,7 +268,7 @@ def sync_all(app_url="", force=False):
                 out.append(f"{c.name}: ERROR - {e}")
         if out and out[0] not in ("not set up",):
             s = settings()
-            s["last"] = f"{datetime.now(stock.IST):%d %b %Y %I:%M %p}: " + " | ".join(out)
+            s["last"] = f"{datetime.now(stock.IST):%d/%m/%Y %I:%M %p}: " + " | ".join(out)
             save_settings(s)
         return out
     finally:
