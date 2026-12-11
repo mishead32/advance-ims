@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block crumb %}/ <a href="{{ url_for('admin') }}">Admin</a> / Purchase FMS{% endblock %}
+{% block content %}
+<h1 class="fade-in">Purchase Process FMS - GCS Autopilot</h1>
+<p class="sub">Low stock items automatically start a run of your Purchase FMS in GCS Autopilot.</p>
+
+{% if problem %}
+<div class="card" style="margin-bottom:16px"><p><span class="pill red">Not connected</span> {{ problem }}</p>
+  <p class="note">GCS Autopilot address: {{ url or 'not set' }}</p></div>
+{% else %}
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p><span class="pill green">Connected</span> {{ url }}</p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px">
+    <div><label>Switch</label>
+      <select class="input" name="enabled"><option value="1" {{ 'selected' if s.enabled }}>ON - create purchase runs automatically</option>
+        <option value="0" {{ 'selected' if not s.enabled }}>OFF</option></select></div>
+    <div><label>Which FMS</label>
+      <select class="input" name="flow_id"><option value="">- choose -</option>
+        {% for f in flows %}<option value="{{ f.id }}" {{ 'selected' if f.id == s.flow_id }}>{{ f.name }}</option>{% endfor %}</select></div>
+    <div><label>Send which items</label>
+      <select class="input" name="levels"><option value="red" {{ 'selected' if 'yellow' not in s.levels }}>RED only (re-order immediately)</option>
+        <option value="both" {{ 'selected' if 'yellow' in s.levels }}>RED + YELLOW</option></select></div>
+  </div>
+
+  <h2 style="margin-top:18px">Company in GCS Autopilot</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+  {% for c in comps %}
+    <div><label>{{ c.name }}</label>
+      <select class="input" name="branch_{{ c.slug }}"><option value="">(as set in the FMS)</option>
+        {% for b in branches %}<option value="{{ b.id }}" {{ 'selected' if (s.branches.get(c.slug)|string) == (b.id|string) }}>{{ b.name }}</option>{% endfor %}</select></div>
+  {% endfor %}
+  </div>
+
+  {% if flow %}
+  <h2 style="margin-top:18px">How each start-form question is filled</h2>
+  {% if not qrows %}<p class="note">This FMS has no start questions - the run starts with the reference only.</p>{% endif %}
+  {% for q, m in qrows %}{% set n = loop.index0 %}
+  <div class="qmap" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+    <div><b>{{ q.label }}</b>{% if q.required %} <span class="pill red" style="font-size:10px">required</span>{% endif %}
+      <div class="note">{{ q.type }}{% if q.options %}: {{ q.options|join(', ') }}{% endif %}</div>
+      {% if q.type == 'file' and q.required %}<div class="pill red">Needs a file - cannot be filled automatically. Make it optional in Autopilot.</div>{% endif %}</div>
+    <select class="input" name="src_{{ n }}">
+      {% for k, v in sources.items() %}<option value="{{ k }}" {{ 'selected' if k == m.src }}>{{ v }}</option>{% endfor %}</select>
+    {% if q.options %}
+      <select class="input" name="text_{{ n }}"><option value="">(fixed answer)</option>
+        {% for o in q.options %}<option {{ 'selected' if o == m.text }}>{{ o }}</option>{% endfor %}</select>
+    {% else %}
+      <input class="input" name="text_{{ n }}" value="{{ m.text }}" placeholder="{{ 'person name' if q.type == 'person' else 'fixed answer' }}">
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <div class="actions" style="margin-top:16px"><button class="btn green">Save</button>
+    <a class="btn" href="{{ url_for('admin') }}#purchase">Back</a></div>
+  {% if s.last %}<p class="note">Last run: {{ s.last }}</p>{% endif %}
+</form>
+{% if s.flow_id %}
+<form method="post" action="{{ url_for('autopilot_send_now') }}" style="margin-top:12px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn primary">Send low items now (test)</button></form>
+{% endif %}
+{% endif %}
+{% endblock %}

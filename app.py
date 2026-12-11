@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import secrets
+import threading
 import time
 import uuid
 from datetime import date, datetime, timedelta
@@ -16,10 +17,12 @@ load_dotenv()
 from flask import (Flask, abort, flash, g, jsonify, redirect, render_template, request,  # noqa: E402
                    send_file, session, url_for)
 
+import autopilot  # noqa: E402
+import backup  # noqa: E402
 import mailer  # noqa: E402
 import stock  # noqa: E402
 import storage  # noqa: E402
-from models import AlertLog, Attachment, Company, Item, Setting, Txn, User, db  # noqa: E402
+from models import AlertLog, Attachment, Company, Item, PurchaseReq, Setting, Txn, User, db  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("ims")
@@ -49,6 +52,14 @@ def init_db():
     """Creates the tables and, on the very first start, loads Bodyzone + Spa Kora
     items and their Dec-2026 stock from the old IMS sheets."""
     db.create_all()
+    if db.engine.dialect.name == "postgresql":
+        # Supabase also offers these tables through its public Data API. Turning on Row Level
+        # Security with no rules closes that door; this app connects as the database owner,
+        # so it is not affected.
+        from sqlalchemy import text
+        for t in db.metadata.sorted_tables:
+            db.session.execute(text(f'alter table public."{t.name}" enable row level security'))
+        db.session.commit()
     admin_user = os.environ.get("ADMIN_USERNAME", "admin")
     admin_pw = os.environ.get("ADMIN_PASSWORD")
     if not User.query.filter_by(role="admin").first():
@@ -326,6 +337,7 @@ def stock_in(slug):
                                    amount=float(amount) if amount.replace(".", "", 1).isdigit() else None,
                                    note=request.form.get("note", "").strip()[:300], created_by=g.user.id))
             db.session.commit()
+            autopilot.sync_in_background(app)
             flash(f"Stock added for {len(lines)} item(s). Bill saved.", "success")
             return redirect(url_for("dashboard", slug=c.slug, month=d.strftime("%Y-%m")))
     return render_template("stock_in.html", c=c, items=items, form={})
@@ -380,6 +392,7 @@ def consumption(slug):
         db.session.commit()
         flash(f"Consumption saved for {len(lines)} item(s). Register photo saved.", "success")
         instant_alert(c, before)
+        autopilot.sync_in_background(app)
         return redirect(url_for("dashboard", slug=c.slug, month=on.strftime("%Y-%m")))
     return render_template("consumption.html", c=c, items=items, avail=avail, on=on, form={})
 
@@ -420,6 +433,8 @@ def view_file(aid):
     c = db.session.get(Company, att.company_id)
     if not g.user.can_access(c):
         abort(403)
+    if att.archived and att.backup_url:
+        return redirect(att.backup_url)  # moved to Google Drive to free space
     if storage.using_supabase():
         return redirect(storage.file_url(att.storage_path))
     return send_file(storage.local_path(att.storage_path), mimetype=att.mime)
@@ -498,8 +513,18 @@ def admin():
     comps = Company.query.order_by(Company.id).all()
     users = User.query.order_by(User.role, User.username).all()
     reports = {c.id: json.loads(c.import_report or "[]") for c in comps}
+    open_prs = PurchaseReq.query.filter_by(closed_at=None).order_by(PurchaseReq.created_at.desc()).all()
+    items = {i.id: i for i in Item.query.filter(Item.id.in_([p.item_id for p in open_prs] or [0]))}
     return render_template("admin.html", comps=comps, users=users, reports=reports,
-                           mail_provider=mailer.provider(), recipients=mailer.recipients())
+                           mail_provider=mailer.provider(), recipients=mailer.recipients(),
+                           usage=backup.usage(), backup_ok=backup.configured(),
+                           backup_last=Setting.get("backup_last", ""),
+                           sheet_url=Setting.get("backup_sheet_url", ""),
+                           waiting=Attachment.query.filter(Attachment.backup_id.is_(None),
+                                                           Attachment.archived.is_(False)).count(),
+                           ap=autopilot.settings(), ap_ok=autopilot.configured(),
+                           open_prs=open_prs, pr_items=items,
+                           comp_names={c.id: c.name for c in comps})
 
 
 @app.route("/admin/users", methods=["POST"])
@@ -607,6 +632,7 @@ def stock_count(slug):
                                    note=reason[:300], created_by=g.user.id))
                 n += 1
         db.session.commit()
+        autopilot.sync_in_background(app)
         flash(f"Stock count saved. {n} item(s) corrected.", "success")
         return redirect(url_for("dashboard", slug=c.slug, month=d.strftime("%Y-%m")))
     return render_template("stock_count.html", c=c, items=items, system=system, d=d)
@@ -631,6 +657,113 @@ def send_reminder_now():
           ("No items in yellow/red - nothing to send." if n == 0 else "Reminder could not be sent - check email settings."),
           "success" if sent or n == 0 else "error")
     return redirect(url_for("admin") + "#email")
+
+
+# ------------------------------------------------------------------ backup + storage
+
+def _in_background(fn, *args):
+    def run():
+        with app.app_context():
+            try:
+                fn(*args)
+            except Exception:
+                log.exception("Background job failed")
+    threading.Thread(target=run, daemon=True).start()
+
+
+@app.route("/admin/backup-now", methods=["POST"])
+@admin_required
+def backup_now():
+    if not backup.configured():
+        flash("Backup needs the Google Apps Script (guide Part C) and MAIL_PROVIDER=appsscript.", "error")
+    else:
+        _in_background(backup.nightly, APP_URL)
+        flash("Backup started. Refresh this page in a minute to see the result.", "success")
+    return redirect(url_for("admin") + "#storage")
+
+
+@app.route("/admin/free-space", methods=["POST"])
+@admin_required
+def free_space():
+    try:
+        months = max(6, int(request.form.get("months", 24)))
+    except ValueError:
+        months = 24
+    n = backup.free_up_space(months)
+    flash(f"{n} old photo(s) removed from Supabase. They are still viewable from Google Drive."
+          if n else "Nothing to remove (no backed-up photos older than that).", "success")
+    return redirect(url_for("admin") + "#storage")
+
+
+# ------------------------------------------------------------------ GCS Autopilot (Purchase FMS)
+
+@app.route("/admin/autopilot", methods=["GET", "POST"])
+@admin_required
+def admin_autopilot():
+    s = autopilot.settings()
+    comps = Company.query.order_by(Company.id).all()
+    flows, branches, problem = [], [], ""
+    if autopilot.configured():
+        try:
+            flows = autopilot.load_flows()
+            branches = autopilot.load_branches()
+        except Exception as e:
+            problem = str(e)
+    else:
+        problem = "AUTOPILOT_URL and AUTOPILOT_API_KEY are not set in Render yet (see the guide, Part H)."
+    if request.method == "POST" and not problem:
+        fid = request.form.get("flow_id", "")
+        changed_flow = str(s.get("flow_id") or "") != fid
+        s["flow_id"] = int(fid) if fid.isdigit() else None
+        s["flow_name"] = next((f["name"] for f in flows if f["id"] == s["flow_id"]), "")
+        s["enabled"] = request.form.get("enabled") == "1"
+        s["levels"] = ["red", "yellow"] if request.form.get("levels") == "both" else ["red"]
+        s["branches"] = {c.slug: request.form.get(f"branch_{c.slug}", "") for c in comps}
+        if changed_flow:
+            s["mapping"] = {}
+        else:
+            flow = next((f for f in flows if f["id"] == s["flow_id"]), None)
+            s["mapping"] = {}
+            for n, q in enumerate(flow["questions"] if flow else []):
+                src = request.form.get(f"src_{n}", "blank")
+                s["mapping"][q["label"]] = {"src": src if src in autopilot.SOURCES else "blank",
+                                            "text": request.form.get(f"text_{n}", "").strip()[:500]}
+        autopilot.save_settings(s)
+        flash("Saved." + (" Now check how each question is filled, then Save again." if changed_flow else ""),
+              "success")
+        return redirect(url_for("admin_autopilot"))
+    if not s["flow_id"] and flows:
+        s["flow_id"] = next((f["id"] for f in flows if "purchase" in f["name"].lower()), None)
+    flow = next((f for f in flows if f["id"] == s["flow_id"]), None)
+    qrows = []
+    for q in (flow["questions"] if flow else []):
+        m = s["mapping"].get(q["label"]) or {"src": autopilot.guess_source(q), "text": ""}
+        qrows.append((q, m))
+    for c in comps:
+        if not s["branches"].get(c.slug) and branches:
+            s["branches"][c.slug] = autopilot.guess_branch(c, branches) or ""
+    return render_template("autopilot.html", s=s, flows=flows, branches=branches, comps=comps,
+                           problem=problem, flow=flow, qrows=qrows, sources=autopilot.SOURCES,
+                           url=autopilot.base_url())
+
+
+@app.route("/admin/autopilot/send-now", methods=["POST"])
+@admin_required
+def autopilot_send_now():
+    out = autopilot.sync_all(APP_URL, force=True)
+    bad = any("ERROR" in o for o in out)
+    flash(" | ".join(out) or "Nothing to do.", "error" if bad else "success")
+    return redirect(request.referrer or url_for("admin"))
+
+
+@app.route("/admin/autopilot/reset/<int:pid>", methods=["POST"])
+@admin_required
+def autopilot_reset(pid):
+    pr = db.session.get(PurchaseReq, pid) or abort(404)
+    pr.closed_at = datetime.utcnow()
+    db.session.commit()
+    flash("Marked as closed. If the item is still low it will be sent again in the next run.", "success")
+    return redirect(url_for("admin") + "#purchase")
 
 
 # ------------------------------------------------------------------ alerts
@@ -676,7 +809,19 @@ def cron_daily():
     if not CRON_KEY or not secrets.compare_digest(key, CRON_KEY):
         abort(403)
     sent, n = daily_reminder()
-    return jsonify(ok=True, items=n, sent=sent)
+    fms = autopilot.sync_all(APP_URL) if autopilot.configured() else ["not set up"]
+    return jsonify(ok=True, items=n, sent=sent, purchase_fms=fms)
+
+
+@app.route("/cron/nightly-backup", methods=["GET", "POST"])
+def cron_backup():
+    key = request.args.get("key") or request.headers.get("X-Cron-Key", "")
+    if not CRON_KEY or not secrets.compare_digest(key, CRON_KEY):
+        abort(403)
+    if not backup.configured():
+        return jsonify(ok=False, error="backup not set up")
+    _in_background(backup.nightly, APP_URL)
+    return jsonify(ok=True, started=True)
 
 
 @app.route("/health")

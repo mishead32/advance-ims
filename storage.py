@@ -99,3 +99,17 @@ def local_path(path):
     if not full.startswith(os.path.abspath(LOCAL_DIR) + os.sep):
         raise UploadError("Bad path")
     return full
+
+
+def delete(path):
+    """Removes one file (used only by 'Free up space' after it is safe in Google Drive)."""
+    if using_supabase():
+        r = requests.delete(f"{SUPABASE_URL}/storage/v1/object/{BUCKET}",
+                            headers={"Authorization": f"Bearer {SUPABASE_KEY}", "apikey": SUPABASE_KEY},
+                            json={"prefixes": [path]}, timeout=60)
+        if r.status_code >= 300:
+            raise UploadError(f"Could not delete ({r.status_code})")
+    else:
+        full = local_path(path)
+        if os.path.exists(full):
+            os.remove(full)

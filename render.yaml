@@ -7,7 +7,7 @@ services:
     plan: free
     region: singapore
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 180
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
@@ -18,8 +18,8 @@ services:
         generateValue: true
       - key: DATABASE_URL          # Supabase > Connect > Session pooler connection string
         sync: false
-      - key: SUPABASE_URL          # Supabase > Project Settings > API > Project URL
-        sync: false
+      - key: SUPABASE_URL
+        value: https://cobxzdgizgpkzyyimgqd.supabase.co
       - key: SUPABASE_SERVICE_KEY  # Supabase > Project Settings > API keys > service_role (secret)
         sync: false
       - key: SUPABASE_BUCKET
@@ -37,4 +37,8 @@ services:
       - key: MAIL_WEBHOOK_KEY      # the secret key you put in the Apps Script
         sync: false
       - key: APP_URL               # your Render address, e.g. https://gcs-advance-ims.onrender.com
+        sync: false
+      - key: AUTOPILOT_URL         # GCS Autopilot address, e.g. https://gcs-autopilot.onrender.com
+        sync: false
+      - key: AUTOPILOT_API_KEY     # GCS Autopilot > API keys (permission: Start FMS runs)
         sync: false

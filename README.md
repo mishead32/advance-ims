@@ -7,6 +7,8 @@ Password-protected stock management for **Bodyzone Fitness & Spa** and **Spa Kor
 - Automatic carry-forward of stock month to month; stock can never go negative
 - Admin panel: users, items, physical stock count, all uploads, Excel export
 - Email alerts (instant + daily 9 AM) to the purchase owner
+- Low stock automatically starts a Purchase Process FMS run in GCS Autopilot
+- Nightly backup to Google Sheet + Google Drive; storage meter with 80% warning
 
 Stack: Flask, SQLAlchemy (Supabase Postgres), Supabase Storage, Render, Google Apps Script mail relay, GitHub Actions.
 

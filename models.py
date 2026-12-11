@@ -61,6 +61,9 @@ class Attachment(db.Model):
     size = db.Column(db.Integer)
     uploaded_by = db.Column(db.Integer, db.ForeignKey("user.id"))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    backup_id = db.Column(db.String(120))   # Google Drive file id once copied by the nightly backup
+    backup_url = db.Column(db.String(400))  # Google Drive link
+    archived = db.Column(db.Boolean, default=False)  # removed from Supabase to free space (kept in Drive)
 
 
 class Txn(db.Model):
@@ -115,3 +118,16 @@ class Setting(db.Model):
         s = db.session.get(Setting, key) or Setting(key=key)
         s.value = value
         db.session.add(s)
+
+
+class PurchaseReq(db.Model):
+    """An item sent to the Purchase Process FMS in GCS Autopilot. While it is open,
+    the same item is not sent again; it closes by itself once the stock is back up."""
+    id = db.Column(db.Integer, primary_key=True)
+    company_id = db.Column(db.Integer, nullable=False, index=True)
+    item_id = db.Column(db.Integer, nullable=False, index=True)
+    level = db.Column(db.String(10), nullable=False)
+    qty = db.Column(db.Float)
+    run_ref = db.Column(db.String(80))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    closed_at = db.Column(db.DateTime)

@@ -17,10 +17,13 @@ import math
 from collections import defaultdict
 from datetime import date
 
+from zoneinfo import ZoneInfo
+
 from sqlalchemy import func
 
 from models import Item, Txn, db
 
+IST = ZoneInfo("Asia/Kolkata")
 GREEN, YELLOW, RED, NA = "green", "yellow", "red", "na"
 STATUS_LABEL = {
     GREEN: "Sufficient",
@@ -138,8 +141,7 @@ def available_for_out(item_id, on_date):
 def today():
     """Today's date in India time (the server itself runs in UTC)."""
     from datetime import datetime
-    from zoneinfo import ZoneInfo
-    return datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    return datetime.now(IST).date()
 
 
 def current_month():

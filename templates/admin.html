@@ -52,10 +52,73 @@
   <ul class="note">
     <li><b>Instant alert</b>: when a consumption entry makes any item go YELLOW or RED.</li>
     <li><b>Daily reminder</b> (9:00 AM): list of all YELLOW and RED items with suggested order quantity.</li>
+    <li><b>Storage warning</b>: when storage reaches 80% (once a week).</li>
   </ul>
   <div class="actions">
     <form method="post" action="{{ url_for('test_email') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">✉ Send test email</button></form>
     <form method="post" action="{{ url_for('send_reminder_now') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn primary">Send stock reminder now</button></form>
+  </div>
+</div>
+
+
+<div class="card" id="purchase" style="margin-bottom:16px">
+  <h2>Purchase Process FMS (GCS Autopilot)</h2>
+  {% if not ap_ok %}
+    <p><span class="pill red">Not connected yet</span> Add <b>AUTOPILOT_URL</b> and <b>AUTOPILOT_API_KEY</b> in Render - see the guide, Part H.</p>
+  {% else %}
+    <p>Status: {% if ap.enabled %}<span class="pill green">ON</span>{% else %}<span class="pill yellow">OFF</span>{% endif %}
+      · FMS: <b>{{ ap.flow_name or 'not chosen' }}</b>
+      · Sends: <b>{{ 'RED + YELLOW' if 'yellow' in ap.levels else 'RED only' }}</b> items</p>
+    {% if ap.last %}<p class="note">Last run: {{ ap.last }}</p>{% endif %}
+  {% endif %}
+  <ul class="note">
+    <li>When an item goes low, one FMS run per company is started with every low item and the quantity to buy.</li>
+    <li>An item is not sent again until its stock is back up (purchase entered or physical count).</li>
+    <li>Checked after every entry and every morning at 9:00 AM.</li>
+  </ul>
+  <div class="actions">
+    <a class="btn primary" href="{{ url_for('admin_autopilot') }}">⚙ Purchase FMS settings</a>
+    {% if ap_ok and ap.flow_id %}<form method="post" action="{{ url_for('autopilot_send_now') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Send low items now</button></form>{% endif %}
+  </div>
+  {% if open_prs %}
+  <h3 style="margin:14px 0 6px">Sent to Purchase FMS, waiting for stock ({{ open_prs|length }})</h3>
+  <div class="tablewrap" style="max-height:260px"><table class="list">
+    <tr><th>Company</th><th>Item</th><th>Level</th><th>Qty to buy</th><th>FMS run</th><th>Sent on</th><th></th></tr>
+    {% for p in open_prs %}{% set it = pr_items.get(p.item_id) %}
+    <tr><td>{{ comp_names.get(p.company_id, '') }}</td><td>{{ it.name if it else p.item_id }}</td>
+      <td><span class="pill {{ p.level }}">{{ p.level|upper }}</span></td><td>{{ p.qty|qty }}</td><td>{{ p.run_ref }}</td>
+      <td>{{ p.created_at.strftime('%d %b %Y') }}</td>
+      <td><form method="post" action="{{ url_for('autopilot_reset', pid=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm">Close</button></form></td></tr>
+    {% endfor %}
+  </table></div>
+  {% endif %}
+</div>
+
+<div class="card" id="storage" style="margin-bottom:16px">
+  <h2>Storage &amp; Google backup</h2>
+  {% for u in usage %}
+  <div style="margin:10px 0">
+    <div style="display:flex;justify-content:space-between"><b>{{ u.name }}</b>
+      <span>{% if u.known %}{{ u.used_mb }} MB of {{ u.limit_mb|qty }} MB · <b>{{ u.pct }}%</b>{% else %}not available{% endif %}</span></div>
+    <div class="bar"><span class="{{ u.level }}" style="width:{{ [u.pct, 100]|min }}%"></span></div>
+  </div>
+  {% endfor %}
+  <p class="note">You get an email when any storage reaches 80%. Nothing is lost when it is full - the app only stops new entries until space is freed.</p>
+  <hr class="sep">
+  <p>Nightly backup to Google:
+    {% if backup_ok %}<span class="pill green">ON</span>{% else %}<span class="pill red">Not set up - guide Part C</span>{% endif %}
+    {% if sheet_url %} · <a href="{{ sheet_url }}" target="_blank" rel="noopener">Open backup Google Sheet ↗</a>{% endif %}</p>
+  {% if backup_last %}<p class="note">Last backup: {{ backup_last }}</p>{% endif %}
+  {% if waiting %}<p class="note">{{ waiting }} photo(s) not yet copied to Google Drive.</p>{% endif %}
+  <ul class="note">
+    <li>Every night: all stock data to the Google Sheet <b>"GCS Advance IMS - Backup"</b> and every new bill / register photo to the Drive folder of the same name.</li>
+  </ul>
+  <div class="actions">
+    <form method="post" action="{{ url_for('backup_now') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn primary">Back up now</button></form>
+    <form method="post" action="{{ url_for('free_space') }}" onsubmit="return confirm('Remove from Supabase the photos older than the chosen months that are already safe in Google Drive? They stay viewable from Drive.')" style="display:flex;gap:6px;align-items:center">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <select class="input" name="months" style="width:auto"><option value="24">older than 2 years</option><option value="12">older than 1 year</option><option value="6">older than 6 months</option></select>
+      <button class="btn warn">Free up space</button></form>
   </div>
 </div>
 

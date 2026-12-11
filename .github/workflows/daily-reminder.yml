@@ -1,18 +1,29 @@
-# Sends the daily low-stock reminder email at 9:00 AM India time.
+# 9:00 AM India time: low-stock reminder email + Purchase FMS runs in GCS Autopilot.
+# 11:00 PM India time: backup to Google Sheet + Google Drive, and storage check.
 # Needs two GitHub secrets: APP_URL and CRON_KEY (see the guide, Part F).
-name: Daily stock reminder
+name: Daily stock reminder and backup
 on:
   schedule:
-    - cron: "30 3 * * *"   # 03:30 UTC = 09:00 IST
-  workflow_dispatch: {}     # lets you run it by hand from the Actions tab
+    - cron: "30 3 * * *"    # 03:30 UTC = 09:00 IST  -> reminder
+    - cron: "30 17 * * *"   # 17:30 UTC = 23:00 IST  -> backup
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "reminder or backup"
+        default: reminder
 jobs:
-  remind:
+  run:
     runs-on: ubuntu-latest
     steps:
-      - name: Wake the app and send the reminder
+      - name: Wake the app and run the job
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_KEY: ${{ secrets.CRON_KEY }}
         run: |
+          JOB="reminder"
+          if [ "${{ github.event.schedule }}" = "30 17 * * *" ] || [ "${{ github.event.inputs.job }}" = "backup" ]; then JOB="backup"; fi
+          PATH_="/cron/daily-reminder"; [ "$JOB" = "backup" ] && PATH_="/cron/nightly-backup"
           # The free Render app sleeps when idle; the first call wakes it up (can take ~1 minute).
-          curl -s -o /dev/null --max-time 90 "${{ secrets.APP_URL }}/health" || true
+          curl -s -o /dev/null --max-time 90 "$APP_URL/health" || true
           sleep 20
-          curl -fsS --retry 5 --retry-delay 20 --max-time 120 \
-            "${{ secrets.APP_URL }}/cron/daily-reminder?key=${{ secrets.CRON_KEY }}"
+          curl -fsS --retry 5 --retry-delay 20 --max-time 170 "$APP_URL$PATH_?key=$CRON_KEY"
