@@ -7,7 +7,7 @@
 <div class="grid kpis">
 {% for c in comps %}
   <div class="kpi b">
-    <div class="l">{{ c.name }}</div><div class="v" style="font-size:20px"><a href="{{ url_for('dashboard', slug=c.slug) }}" style="color:var(--text)">Open dashboard →</a></div>
+    <div class="l" style="display:flex;align-items:center;gap:10px"><img src="{{ url_for('static', filename='img/' ~ c.slug ~ '.png') }}" alt="" style="height:34px" onerror="this.remove()">{{ c.name }}</div><div class="v" style="font-size:20px"><a href="{{ url_for('dashboard', slug=c.slug) }}" style="color:var(--text)">Open dashboard →</a></div>
     <div class="h"><a href="{{ url_for('admin_items', slug=c.slug) }}">Items</a> · <a href="{{ url_for('stock_count', slug=c.slug) }}">Physical count</a> · <a href="{{ url_for('uploads', slug=c.slug) }}">Uploads</a></div>
   </div>
 {% endfor %}

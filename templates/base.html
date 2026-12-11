@@ -9,12 +9,12 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 {% block head %}{% endblock %}
 </head>
-<body>
+<body class="{% if c is defined and c and c.slug %}theme-{{ c.slug }}{% endif %}">
 <canvas id="bg3d" data-intensity="{% block bgintensity %}0.4{% endblock %}"></canvas>
 <div class="wrap">
 {% if me %}
 <header class="top">
-  <a class="logo" href="{{ url_for('home') }}"><span class="cube">IMS</span><span>GCS Advance IMS</span></a>
+  <a class="logo" href="{{ url_for('home') }}">{% if c is defined and c and c.slug %}<img src="{{ url_for('static', filename='img/' ~ c.slug ~ '.png') }}" alt="{{ c.name }}">{% else %}<span class="gcs"><img src="{{ url_for('static', filename='img/bodyzone.png') }}" alt="Bodyzone"><img src="{{ url_for('static', filename='img/spakora.png') }}" alt="Spa Kora"></span>{% endif %}<span>Advance IMS</span></a>
   <span class="crumb">{% block crumb %}{% endblock %}</span>
   <span class="spacer"></span>
   {% if me.is_admin %}<a class="btn sm ghost" href="{{ url_for('admin') }}">⚙ Admin</a>{% endif %}

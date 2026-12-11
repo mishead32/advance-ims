@@ -7,7 +7,8 @@
 {% for c, s in cards %}
   {% set total = s.rows|length or 1 %}
   <a class="ccard {{ 'bz' if c.slug=='bodyzone' else 'sk' }}" data-tilt href="{{ url_for('dashboard', slug=c.slug) }}">
-    <div class="badge3d">{{ 'BZ' if c.slug=='bodyzone' else 'SK' }}</div>
+    <div class="clogo"><img src="{{ url_for('static', filename='img/' ~ c.slug ~ '.png') }}" alt="{{ c.name }} logo"
+      onerror="this.parentNode.outerHTML='<div class=&quot;badge3d&quot;>{{ 'BZ' if c.slug=='bodyzone' else 'SK' }}</div>'"></div>
     <h2>{{ c.name }}</h2>
     <div class="m">{{ s.rows|length }} items · {{ s.month|monthname }}</div>
     <div class="stat">

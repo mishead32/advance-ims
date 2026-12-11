@@ -4,7 +4,7 @@
 {% block body %}
 <div class="login-page">
   <form class="login-box" method="post">
-    <div class="logo"><span class="cube">IMS</span></div>
+    <div class="login-logos"><img src="{{ url_for('static', filename='img/bodyzone.png') }}" alt="Bodyzone"><span class="div"></span><img src="{{ url_for('static', filename='img/spakora.png') }}" alt="Spa Kora"></div>
     <h1 style="text-align:center">GCS Advance IMS</h1>
     <p>Inventory Management · Bodyzone &amp; Spa Kora</p>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

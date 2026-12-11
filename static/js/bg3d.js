@@ -11,11 +11,16 @@ if (canvas && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
   camera.position.z = 14;
 
-  scene.add(new THREE.AmbientLight(0x8fb3ff, 0.7));
-  const key = new THREE.PointLight(0x38bdf8, 60, 60); key.position.set(6, 6, 10); scene.add(key);
-  const rim = new THREE.PointLight(0xa855f7, 50, 60); rim.position.set(-8, -5, 6); scene.add(rim);
+  // Colours follow the logo theme: gold (Bodyzone), pink + deep teal (Spa Kora), both on the main pages
+  const cls = document.body.className;
+  const PALETTE = cls.includes("theme-bodyzone") ? [0xe2b84a, 0xf4e07a, 0xb07a22, 0xfff1b8, 0xc8902e]
+    : cls.includes("theme-spakora") ? [0xe99aae, 0xf1b3c2, 0x3b8fb0, 0x16425b, 0xd97a94]
+    : [0xe2b84a, 0xe99aae, 0xf4e07a, 0x3b8fb0, 0xf1b3c2];
+  scene.add(new THREE.AmbientLight(0xfff4e0, 0.7));
+  const key = new THREE.PointLight(PALETTE[0], 60, 60); key.position.set(6, 6, 10); scene.add(key);
+  const rim = new THREE.PointLight(PALETTE[2], 50, 60); rim.position.set(-8, -5, 6); scene.add(rim);
 
-  const colors = [0x38bdf8, 0x818cf8, 0x22c55e, 0xfacc15, 0xe879f9];
+  const colors = PALETTE;
   const boxes = [];
   const count = Math.round(26 * intensity);
   for (let i = 0; i < count; i++) {
@@ -38,7 +43,7 @@ if (canvas && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const n = Math.round(400 * intensity), arr = new Float32Array(n * 3);
   for (let i = 0; i < n * 3; i++) arr[i] = (Math.random() - 0.5) * 40;
   pts.setAttribute("position", new THREE.BufferAttribute(arr, 3));
-  const field = new THREE.Points(pts, new THREE.PointsMaterial({ color: 0x9cc3ff, size: 0.05, transparent: true, opacity: 0.6 }));
+  const field = new THREE.Points(pts, new THREE.PointsMaterial({ color: PALETTE[1], size: 0.05, transparent: true, opacity: 0.6 }));
   scene.add(field);
 
   let mx = 0, my = 0;
