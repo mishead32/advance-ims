@@ -28,9 +28,28 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("ims")
 
 app = Flask(__name__)
-db_url = os.environ.get("DATABASE_URL", "sqlite:///ims_local.db")
-if db_url.startswith("postgres://"):
-    db_url = db_url.replace("postgres://", "postgresql://", 1)
+def _clean_db_url(url):
+    """Makes the Supabase address safe even if the password has @ # / : ? or spaces in it."""
+    from urllib.parse import quote, unquote
+    url = (url or "").strip().strip('"').strip("'")
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+    if "://" not in url or url.startswith("sqlite"):
+        return url
+    scheme, rest = url.split("://", 1)
+    if "@" not in rest:
+        return url
+    creds, host = rest.rsplit("@", 1)  # the LAST @ separates the password from the server
+    if ":" in creds:
+        user, pw = creds.split(":", 1)
+        pw = pw.strip()
+        if pw.startswith("[") and pw.endswith("]"):  # [password] left in by mistake
+            pw = pw[1:-1]
+        creds = f"{user}:{quote(unquote(pw), safe='')}"
+    return f"{scheme}://{creds}@{host}"
+
+
+db_url = _clean_db_url(os.environ.get("DATABASE_URL", "sqlite:///ims_local.db"))
 app.config.update(
     SQLALCHEMY_DATABASE_URI=db_url,
     SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True, "pool_recycle": 280},
