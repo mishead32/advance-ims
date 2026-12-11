@@ -91,34 +91,31 @@
   <div class="tablewrap">
   <table class="ims" id="tbl">
     <thead><tr>
-      <th class="stick1">Code</th>
-      <th class="stick2 left"><span class="colkey">B</span>Item Name</th>
-      <th><span class="colkey">C</span>Monthly Requirement</th>
-      <th><span class="colkey">D</span>Qty. Type</th>
-      <th><span class="colkey">E</span>Previous month stock</th>
-      <th><span class="colkey">F</span>New stock added</th>
-      <th><span class="colkey">G</span>Total stock available<br><small>(E + F)</small></th>
-      <th><span class="colkey">H</span>Till date consumption</th>
+      <th class="stick1 left">Item</th>
+      <th>Monthly need</th>
+      <th>Opening stock<small>from last month</small></th>
+      <th>Added</th>
+      <th>Total available</th>
+      <th>Used</th>
       {% if has_adj %}<th>Count adj.</th>{% endif %}
-      <th><span class="colkey">L</span>NET STOCK IN HAND</th>
-      <th>Stock %</th><th>Status</th>
+      <th>In hand</th>
+      <th>Stock level</th><th>Status</th>
       {% for d in range(1, s.ndays+1) %}
         {% set is_today = (s.month == today.strftime('%Y-%m') and d == today.day) %}
-        <th class="day {{ 'today' if is_today }}">{{ d }}</th>
+        <th class="day {{ 'today' if is_today }} {{ 'first' if d == 1 }}"><span>{{ d }}</span></th>
       {% endfor %}
     </tr></thead>
     <tbody>
     {% for r in s.rows %}
       <tr data-status="{{ r.status }}" data-name="{{ r.name|lower }} {{ r.code|lower }}">
-        <td class="stick1 note">{{ r.code }}</td>
-        <td class="stick2 left"><b>{{ r.name }}</b></td>
-        <td>{{ r.req|qty }}</td><td>{{ r.unit }}</td>
+        <td class="stick1 left"><div class="iname">{{ r.name }}</div><div class="icode">{{ r.code }} · {{ r.unit }}</div></td>
+        <td>{{ r.req|qty }} <span class="u">{{ r.unit }}</span></td>
         <td>{{ r.E|qty }}</td>
-        <td>{% if r.F %}<b style="color:#86efac">+{{ r.F|qty }}</b>{% else %}0{% endif %}</td>
+        <td>{% if r.F %}<span class="plus">+{{ r.F|qty }}</span>{% else %}<span class="dim">–</span>{% endif %}</td>
         <td><b>{{ r.G|qty }}</b></td>
-        <td>{{ r.H|qty }}</td>
+        <td>{% if r.H %}{{ r.H|qty }}{% else %}<span class="dim">–</span>{% endif %}</td>
         {% if has_adj %}<td>{% if r.A %}<span class="{{ 'neg' if r.A < 0 }}">{{ '%+g'|format(r.A) }}</span>{% endif %}</td>{% endif %}
-        <td class="net {{ r.status }}">{{ r.L|qty }}</td>
+        <td class="net {{ r.status }}">{{ r.L|qty }} <span class="u">{{ r.unit }}</span></td>
         <td>{% if r.pct is not none %}{{ r.pct|round|int }}%
             <div class="pbar"><i style="width:{{ [r.pct,100]|min }}%;background:var(--{{ 'green' if r.status=='green' else ('yellow' if r.status=='yellow' else 'red') }})"></i></div>
             {% else %}–{% endif %}</td>
@@ -126,15 +123,15 @@
         {% for d in range(1, s.ndays+1) %}
           {% set v = r.daily.get(d) %}
           {% set is_today = (s.month == today.strftime('%Y-%m') and d == today.day) %}
-          <td class="day {{ 'has' if v }} {{ 'today' if is_today }}">{{ v|qty if v else '' }}</td>
+          <td class="day {{ 'today' if is_today }} {{ 'first' if d == 1 }}">{% if v %}<span class="dv">{{ v|qty }}</span>{% endif %}</td>
         {% endfor %}
       </tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
-  <p class="note" style="margin-top:10px">G = E + F (calculated automatically). Net stock in hand L = G − H{{ ' + count adjustments' if has_adj }}.
-     Previous month stock E is last month's closing stock, carried forward automatically. Day columns show consumption per day.</p>
+  <p class="note" style="margin-top:10px">Total available = Opening stock + Added. In hand = Total available − Used{{ ' + count adjustments' if has_adj }}.
+     Opening stock is last month's closing stock, carried forward automatically. Numbers 1–{{ s.ndays }} show quantity used on each day.</p>
 </div>
 {% endblock %}
 {% block scripts %}
