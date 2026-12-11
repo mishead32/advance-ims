@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block crumb %}/ <a href="{{ url_for('home') }}">Companies</a> / <a href="{{ url_for('dashboard', slug=c.slug) }}">{{ c.name }}</a> / Uploads{% endblock %}
+{% block content %}
+<h1>Bills &amp; register photos</h1>
+<p class="sub">All uploaded proof for {{ c.name }}. Click any file to open it.</p>
+<div class="tabs">
+  <a class="chip {{ 'on' if not kind }}" href="{{ url_for('uploads', slug=c.slug) }}">All</a>
+  <a class="chip {{ 'on' if kind=='bill' }}" href="{{ url_for('uploads', slug=c.slug, kind='bill') }}">🧾 Bills</a>
+  <a class="chip {{ 'on' if kind=='register' }}" href="{{ url_for('uploads', slug=c.slug, kind='register') }}">📸 Register photos</a>
+</div>
+<div class="gallery">
+{% for a in atts %}
+  {% set ts = linked.get(a.id, []) %}
+  <a class="g" href="{{ url_for('view_file', aid=a.id) }}" target="_blank" style="color:var(--text)">
+    {% if a.mime and a.mime.startswith('image/') and a.mime not in ['image/heic','image/heif'] %}
+      <img loading="lazy" src="{{ url_for('view_file', aid=a.id) }}" alt="">
+    {% else %}<div class="pdf">{{ '📄' if a.mime == 'application/pdf' else '🖼' }}</div>{% endif %}
+    <div class="c"><b>{{ 'Bill' if a.kind=='bill' else 'Register' }}</b> · {{ ts[0].date.strftime('%d %b %Y') if ts else a.created_at.strftime('%d %b %Y') }}<br>
+      <span class="note">{{ ts|length }} item(s){% if ts and ts[0].vendor %} · {{ ts[0].vendor }}{% endif %}</span></div>
+  </a>
+{% else %}<p class="note">No uploads yet.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name }} · Stock dashboard{% endblock %}
+{% block crumb %}/ <a href="{{ url_for('home') }}">Companies</a> / {{ c.name }}{% endblock %}
+{% block content %}
+{% set total = s.rows|length or 1 %}
+{% set has_adj = s.rows|selectattr('A')|list|length > 0 %}
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:18px">
+  <div class="fade-in">
+    <h1>{{ c.name }}</h1>
+    <div class="note">Stock dashboard · {{ s.month|monthname }}</div>
+  </div>
+  <form method="get" style="display:flex;gap:8px;align-items:center">
+    <label style="margin:0">Month</label>
+    <select class="input" name="month" onchange="this.form.submit()" style="width:170px">
+      {% for m in months %}<option value="{{ m }}" {{ 'selected' if m==s.month }}>{{ m|monthname }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="actions">
+  <a class="btn green" href="{{ url_for('stock_in', slug=c.slug) }}">＋ Add new stock (with bill)</a>
+  <a class="btn primary" href="{{ url_for('consumption', slug=c.slug) }}">📋 Daily consumption (with register photo)</a>
+  <a class="btn" href="{{ url_for('history', slug=c.slug) }}">🕘 History</a>
+  <a class="btn" href="{{ url_for('uploads', slug=c.slug) }}">🧾 Bills &amp; register photos</a>
+  <a class="btn" href="{{ url_for('export', slug=c.slug, month=s.month) }}">⬇ Excel</a>
+  {% if me.is_admin %}
+  <a class="btn" href="{{ url_for('stock_count', slug=c.slug) }}">🔢 Physical stock count</a>
+  <a class="btn" href="{{ url_for('admin_items', slug=c.slug) }}">✎ Items</a>
+  {% endif %}
+</div>
+
+<div class="grid kpis">
+  <div class="kpi b"><div class="l">Total items</div><div class="v" data-count="{{ s.rows|length }}">0</div><div class="h">Tracked this month</div></div>
+  <div class="kpi g"><div class="l">Sufficient</div><div class="v" data-count="{{ s.counts.green }}">0</div><div class="h">Above 50% of monthly need</div></div>
+  <div class="kpi y"><div class="l">Re-order by month end</div><div class="v" data-count="{{ s.counts.yellow }}">0</div><div class="h">26% – 50%</div></div>
+  <div class="kpi r"><div class="l">Re-order immediately</div><div class="v" data-count="{{ s.counts.red }}">0</div><div class="h">25% or below</div></div>
+  <div class="kpi"><div class="l">Added this month</div><div class="v" data-count="{{ s.added|qty }}">0</div><div class="h">Units (all items)</div></div>
+  <div class="kpi"><div class="l">Consumed this month</div><div class="v" data-count="{{ s.consumed|qty }}">0</div><div class="h">Units (all items)</div></div>
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>Stock health</h2>
+    {% set gp = s.counts.green/total*100 %}{% set yp = s.counts.yellow/total*100 %}
+    <div style="display:flex;justify-content:center;margin:6px 0 14px">
+      <div style="width:170px;height:170px;border-radius:50%;position:relative;
+        background:conic-gradient(var(--green) 0 {{ gp }}%, var(--yellow) {{ gp }}% {{ gp+yp }}%, var(--red) {{ gp+yp }}% 100%);
+        box-shadow:0 10px 30px rgba(0,0,0,.35);animation:rise .8s both">
+        <div style="position:absolute;inset:22px;border-radius:50%;background:#0b1630;display:grid;place-items:center;text-align:center">
+          <div><div style="font-size:30px;font-weight:800">{{ (gp)|round|int }}%</div><div class="note">healthy</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="g"><i style="background:var(--green)"></i><div><b>Green - Stock sufficient</b><br>Stock in hand is above 50% of the monthly requirement.</div></div>
+      <div class="y"><i style="background:var(--yellow)"></i><div><b>Yellow - Re-order by end of month</b><br>Stock in hand is 26% – 50%.</div></div>
+      <div class="r"><i style="background:var(--red)"></i><div><b>Red - Re-order immediately</b><br>Stock in hand is 25% or less.</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Needs purchase now</h2>
+    {% set low = s.rows|selectattr('status','in',['red','yellow'])|sort(attribute='pct')|list %}
+    {% if low %}
+    <div class="tablewrap" style="max-height:330px">
+    <table class="ims">
+      <tr><th class="left">Item</th><th>Net stock</th><th>Monthly req.</th><th>Stock %</th><th>Suggested order</th></tr>
+      {% for r in low|sort(attribute='status', reverse=False) %}
+      <tr><td class="left"><b>{{ r.name }}</b> <span class="note">{{ r.code }}</span></td>
+        <td class="net {{ r.status }}">{{ r.L|qty }} {{ r.unit }}</td><td>{{ r.req|qty }}</td>
+        <td><span class="pill {{ r.status }}">{{ r.pct|round|int }}%</span></td>
+        <td><b>{{ r.order|qty }} {{ r.unit }}</b></td></tr>
+      {% endfor %}
+    </table></div>
+    {% else %}<p class="note">All items have sufficient stock. 🎉</p>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <h2 style="margin:0 12px 0 0">Item-wise stock</h2>
+    <div class="chips" id="chips">
+      <span class="chip on" data-f="all">All ({{ s.rows|length }})</span>
+      <span class="chip" data-f="green"><span class="dot" style="background:var(--green)"></span>Sufficient ({{ s.counts.green }})</span>
+      <span class="chip" data-f="yellow"><span class="dot" style="background:var(--yellow)"></span>Re-order soon ({{ s.counts.yellow }})</span>
+      <span class="chip" data-f="red"><span class="dot" style="background:var(--red)"></span>Re-order now ({{ s.counts.red }})</span>
+    </div>
+    <span style="flex:1"></span>
+    <input class="input search" id="q" placeholder="Search item...">
+  </div>
+  <div class="tablewrap">
+  <table class="ims" id="tbl">
+    <thead><tr>
+      <th class="stick1">Code</th>
+      <th class="stick2 left"><span class="colkey">B</span>Item Name</th>
+      <th><span class="colkey">C</span>Monthly Requirement</th>
+      <th><span class="colkey">D</span>Qty. Type</th>
+      <th><span class="colkey">E</span>Previous month stock</th>
+      <th><span class="colkey">F</span>New stock added</th>
+      <th><span class="colkey">G</span>Total stock available<br><small>(E + F)</small></th>
+      <th><span class="colkey">H</span>Till date consumption</th>
+      {% if has_adj %}<th>Count adj.</th>{% endif %}
+      <th><span class="colkey">L</span>NET STOCK IN HAND</th>
+      <th>Stock %</th><th>Status</th>
+      {% for d in range(1, s.ndays+1) %}
+        {% set is_today = (s.month == today.strftime('%Y-%m') and d == today.day) %}
+        <th class="day {{ 'today' if is_today }}">{{ d }}</th>
+      {% endfor %}
+    </tr></thead>
+    <tbody>
+    {% for r in s.rows %}
+      <tr data-status="{{ r.status }}" data-name="{{ r.name|lower }} {{ r.code|lower }}">
+        <td class="stick1 note">{{ r.code }}</td>
+        <td class="stick2 left"><b>{{ r.name }}</b></td>
+        <td>{{ r.req|qty }}</td><td>{{ r.unit }}</td>
+        <td>{{ r.E|qty }}</td>
+        <td>{% if r.F %}<b style="color:#86efac">+{{ r.F|qty }}</b>{% else %}0{% endif %}</td>
+        <td><b>{{ r.G|qty }}</b></td>
+        <td>{{ r.H|qty }}</td>
+        {% if has_adj %}<td>{% if r.A %}<span class="{{ 'neg' if r.A < 0 }}">{{ '%+g'|format(r.A) }}</span>{% endif %}</td>{% endif %}
+        <td class="net {{ r.status }}">{{ r.L|qty }}</td>
+        <td>{% if r.pct is not none %}{{ r.pct|round|int }}%
+            <div class="pbar"><i style="width:{{ [r.pct,100]|min }}%;background:var(--{{ 'green' if r.status=='green' else ('yellow' if r.status=='yellow' else 'red') }})"></i></div>
+            {% else %}–{% endif %}</td>
+        <td><span class="pill {{ r.status }}">{{ STATUS_LABEL[r.status] }}</span></td>
+        {% for d in range(1, s.ndays+1) %}
+          {% set v = r.daily.get(d) %}
+          {% set is_today = (s.month == today.strftime('%Y-%m') and d == today.day) %}
+          <td class="day {{ 'has' if v }} {{ 'today' if is_today }}">{{ v|qty if v else '' }}</td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:10px">G = E + F (calculated automatically). Net stock in hand L = G − H{{ ' + count adjustments' if has_adj }}.
+     Previous month stock E is last month's closing stock, carried forward automatically. Day columns show consumption per day.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  let filt="all";
+  const q=document.getElementById("q"), rows=[...document.querySelectorAll("#tbl tbody tr")];
+  function apply(){ const s=q.value.toLowerCase();
+    rows.forEach(r=>{ r.style.display=((filt==="all"||r.dataset.status===filt)&&r.dataset.name.includes(s))?"":"none"; }); }
+  document.querySelectorAll("#chips .chip").forEach(c=>c.addEventListener("click",()=>{
+    document.querySelectorAll("#chips .chip").forEach(x=>x.classList.remove("on")); c.classList.add("on"); filt=c.dataset.f; apply(); }));
+  q.addEventListener("input",apply);
+})();
+</script>
+{% endblock %}

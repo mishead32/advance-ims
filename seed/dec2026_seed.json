@@ -1,0 +1,904 @@
+{
+ "month": "2026-12",
+ "companies": [
+  {
+   "slug": "bodyzone",
+   "name": "Bodyzone Fitness & Spa",
+   "items": [
+    {
+     "code": "IMS1",
+     "name": "SHOWER GEL",
+     "req": 35.0,
+     "unit": "Ltr",
+     "opening": 13.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS2",
+     "name": "SHAMPOO",
+     "req": 25.0,
+     "unit": "Ltr",
+     "opening": 16.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS3",
+     "name": "SCOTCH BRITE",
+     "req": 10.0,
+     "unit": "Pcs",
+     "opening": 9.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS4",
+     "name": "SURF",
+     "req": 6.0,
+     "unit": "Kg",
+     "opening": 6.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS5",
+     "name": "R2 -FLOOR CLEANER",
+     "req": 20.0,
+     "unit": "Ltr",
+     "opening": 13.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS6",
+     "name": "ROOM FRESHNER",
+     "req": 20.0,
+     "unit": "Pcs",
+     "opening": 18.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS7",
+     "name": "DETTOL",
+     "req": 12.0,
+     "unit": "Bottle",
+     "opening": 6.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS8",
+     "name": "STEAM OIL",
+     "req": 8.0,
+     "unit": "Bottle",
+     "opening": 2.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS9",
+     "name": "Phynyle Liquid",
+     "req": 15.0,
+     "unit": "Ltr",
+     "opening": 7.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS10",
+     "name": "DUSTBIN BAG",
+     "req": 300.0,
+     "unit": "Rolls",
+     "opening": 0.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS11",
+     "name": "DRY MOP REPIL",
+     "req": 10.0,
+     "unit": "Pkt",
+     "opening": 13.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS12",
+     "name": "WET MOP REPIL",
+     "req": 10.0,
+     "unit": "Pkt",
+     "opening": 6.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS13",
+     "name": "HARPIC",
+     "req": 20.0,
+     "unit": "Ltr",
+     "opening": 20.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS14",
+     "name": "HAND SANITIZER",
+     "req": 10.0,
+     "unit": "Ltr",
+     "opening": 3.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS15",
+     "name": "HANDWASH",
+     "req": 25.0,
+     "unit": "Ltr",
+     "opening": 11.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS16",
+     "name": "GARBGE BAG",
+     "req": 90.0,
+     "unit": "Box",
+     "opening": 21.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS17",
+     "name": "M-FOLD",
+     "req": 25.0,
+     "unit": "Box",
+     "opening": 17.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS18",
+     "name": "LEVENDER GLASS DIFFUSER",
+     "req": 5.0,
+     "unit": "Bottle",
+     "opening": 6.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS19",
+     "name": "TOILET ROLL",
+     "req": 300.0,
+     "unit": "Pcs",
+     "opening": 102.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS20",
+     "name": "URINAL CUBES",
+     "req": 5.0,
+     "unit": "Box",
+     "opening": 30.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS24",
+     "name": "Disposable cup",
+     "req": 10000.0,
+     "unit": "Pcs",
+     "opening": 2200.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS26",
+     "name": "URINAL PADS",
+     "req": 25.0,
+     "unit": "Pcs",
+     "opening": 13.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS27",
+     "name": "Coolin",
+     "req": 15.0,
+     "unit": "Bottle",
+     "opening": 17.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS28",
+     "name": "MICRO FIBER DUSTER",
+     "req": 7.0,
+     "unit": "Pcs",
+     "opening": 9.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS29",
+     "name": "FEATHER BRUSH",
+     "req": 2.0,
+     "unit": "Pcs",
+     "opening": 1.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS30",
+     "name": "HARD HAND BRUSH",
+     "req": 2.0,
+     "unit": "Pcs",
+     "opening": 1.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS31",
+     "name": "GLASS WIPER",
+     "req": 2.0,
+     "unit": "Pcs",
+     "opening": 0.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS32",
+     "name": "WIPER",
+     "req": 1.0,
+     "unit": "Pcs",
+     "opening": 1.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS33",
+     "name": "POCHHA",
+     "req": 5.0,
+     "unit": "Pcs",
+     "opening": 3.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS34",
+     "name": "BUCKET",
+     "req": 1.0,
+     "unit": "Pcs",
+     "opening": 0.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS35",
+     "name": "HARD STAND BRUSH",
+     "req": 2.0,
+     "unit": "Pcs",
+     "opening": 6.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS36",
+     "name": "WET MOP CLIP LOCK",
+     "req": 10.0,
+     "unit": "Pcs",
+     "opening": 6.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS37",
+     "name": "SOFT BROOM",
+     "req": 2.0,
+     "unit": "Pcs",
+     "opening": 2.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS38",
+     "name": "COCONUT BROOM",
+     "req": 2.0,
+     "unit": "Pcs",
+     "opening": 2.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS39",
+     "name": "Airpocket",
+     "req": 10.0,
+     "unit": "Pcs",
+     "opening": 7.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS40",
+     "name": "Airwick",
+     "req": 20.0,
+     "unit": "Pcs",
+     "opening": 17.0,
+     "new": 0.0,
+     "daily": {}
+    }
+   ],
+   "import_report": []
+  },
+  {
+   "slug": "spakora",
+   "name": "Spa Kora",
+   "items": [
+    {
+     "code": "IMS1",
+     "name": "Panty",
+     "req": 70.0,
+     "unit": "Pkt",
+     "opening": 83.0,
+     "new": 10.0,
+     "daily": {
+      "4": 4.0,
+      "5": 3.0
+     }
+    },
+    {
+     "code": "IMS2",
+     "name": "Bed sheet",
+     "req": 5.0,
+     "unit": "Pcs",
+     "opening": 5.0,
+     "new": 0.0,
+     "daily": {
+      "3": 1.0
+     }
+    },
+    {
+     "code": "IMS3",
+     "name": "Oil LT",
+     "req": 10.0,
+     "unit": "Can",
+     "opening": 4.0,
+     "new": 0.0,
+     "daily": {
+      "4": 1.0
+     }
+    },
+    {
+     "code": "IMS4",
+     "name": "SHOWER GEL",
+     "req": 15.0,
+     "unit": "Ltr",
+     "opening": 7.0,
+     "new": 0.0,
+     "daily": {
+      "3": 1.0,
+      "5": 1.0
+     }
+    },
+    {
+     "code": "IMS5",
+     "name": "SHAMPOO",
+     "req": 10.0,
+     "unit": "Ltr",
+     "opening": 15.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS6",
+     "name": "SCOTACH BRITE",
+     "req": 5.0,
+     "unit": "Pcs",
+     "opening": 3.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS7",
+     "name": "SURF",
+     "req": 8.0,
+     "unit": "Kg",
+     "opening": 8.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS8",
+     "name": "R2 -FLOOR CLEANER",
+     "req": 8.0,
+     "unit": "Ltr",
+     "opening": 13.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS9",
+     "name": "ROOM FRESHNER",
+     "req": 15.0,
+     "unit": "Pcs",
+     "opening": 10.0,
+     "new": 0.0,
+     "daily": {
+      "4": 1.0
+     }
+    },
+    {
+     "code": "IMS10",
+     "name": "Phynyle Liquid",
+     "req": 5.0,
+     "unit": "Ltr",
+     "opening": 12.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS11",
+     "name": "DUSTBIN BAG (SMALL BAG)",
+     "req": 150.0,
+     "unit": "Pcs",
+     "opening": 0.0,
+     "new": 150.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS12",
+     "name": "DUSTBIN BAG (LARGE BAG)",
+     "req": 150.0,
+     "unit": "Pcs",
+     "opening": 0.0,
+     "new": 150.0,
+     "daily": {
+      "3": 2.0,
+      "4": 5.0,
+      "5": 2.0
+     }
+    },
+    {
+     "code": "IMS13",
+     "name": "DRY MOP REPIL",
+     "req": 8.0,
+     "unit": "Pkt",
+     "opening": 16.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS14",
+     "name": "WET MOP REPIL",
+     "req": 8.0,
+     "unit": "Pkt",
+     "opening": 11.0,
+     "new": 0.0,
+     "daily": {
+      "4": 1.0
+     }
+    },
+    {
+     "code": "IMS15",
+     "name": "HARPIC",
+     "req": 10.0,
+     "unit": "Ltr",
+     "opening": 7.0,
+     "new": 0.0,
+     "daily": {
+      "3": 1.0
+     }
+    },
+    {
+     "code": "IMS16",
+     "name": "HANDWASH",
+     "req": 5.0,
+     "unit": "Ltr",
+     "opening": 0.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS17",
+     "name": "GARBGE BAG",
+     "req": 5.0,
+     "unit": "Kg",
+     "opening": 0.0,
+     "new": 5.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS18",
+     "name": "M FOLD",
+     "req": 120.0,
+     "unit": "Box",
+     "opening": 0.0,
+     "new": 6.0,
+     "daily": {
+      "3": 3.0,
+      "4": 3.0
+     }
+    },
+    {
+     "code": "IMS19",
+     "name": "LEVENDER GLASS DIFFUSER",
+     "req": 5.0,
+     "unit": "Bottle",
+     "opening": 5.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS20",
+     "name": "TOILET ROLL",
+     "req": 150.0,
+     "unit": "Pcs",
+     "opening": 0.0,
+     "new": 150.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS21",
+     "name": "Dettol",
+     "req": 5.0,
+     "unit": "Bottle",
+     "opening": 5.0,
+     "new": 5.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS22",
+     "name": "Candle",
+     "req": 10.0,
+     "unit": "Pkt",
+     "opening": 10.0,
+     "new": 10.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS23",
+     "name": "Facial Tissues",
+     "req": 1.0,
+     "unit": "Pkt",
+     "opening": 0.0,
+     "new": 1.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS24",
+     "name": "Power Mask Facial Kit 2060",
+     "req": 1.0,
+     "unit": "Box",
+     "opening": 0.0,
+     "new": 1.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS25",
+     "name": "Power mask facial kit 2020",
+     "req": 1.0,
+     "unit": "Box",
+     "opening": 0.0,
+     "new": 1.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS26",
+     "name": "Ear Buds",
+     "req": 4.0,
+     "unit": "Pcs",
+     "opening": 3.0,
+     "new": 5.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS27",
+     "name": "Power Mask facial Kit 2030",
+     "req": 1.0,
+     "unit": "Box",
+     "opening": 0.0,
+     "new": 1.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS28",
+     "name": "Waxing strips",
+     "req": 2.0,
+     "unit": "Pkt",
+     "opening": 0.0,
+     "new": 2.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS29",
+     "name": "Floor cleaner brush",
+     "req": 1.0,
+     "unit": "Pcs",
+     "opening": 0.0,
+     "new": 1.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS30",
+     "name": "Mirror dustry cloth",
+     "req": 4.0,
+     "unit": "Pcs",
+     "opening": 0.0,
+     "new": 4.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS31",
+     "name": "Tissues",
+     "req": 5.0,
+     "unit": "Pkt",
+     "opening": 0.0,
+     "new": 5.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS32",
+     "name": "Coolin",
+     "req": 10.0,
+     "unit": "Ltr",
+     "opening": 8.0,
+     "new": 0.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS33",
+     "name": "Dry mop set",
+     "req": 1.0,
+     "unit": "Pcs",
+     "opening": 0.0,
+     "new": 1.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS34",
+     "name": "wet mop set",
+     "req": 1.0,
+     "unit": "Pcs",
+     "opening": 0.0,
+     "new": 1.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS35",
+     "name": "Luffaa Bath Scrub",
+     "req": 50.0,
+     "unit": "Pcs",
+     "opening": 52.0,
+     "new": 0.0,
+     "daily": {
+      "4": 10.0
+     }
+    },
+    {
+     "code": "IMS39",
+     "name": "Fruit Scrub",
+     "req": 3.0,
+     "unit": "Box",
+     "opening": 0.0,
+     "new": 3.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS40",
+     "name": "Anti TAN Set",
+     "req": 2.0,
+     "unit": "Box",
+     "opening": 0.0,
+     "new": 2.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS41",
+     "name": "Scrub Brush (HARD )",
+     "req": 1.0,
+     "unit": "Pcs",
+     "opening": 0.0,
+     "new": 1.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS42",
+     "name": "air pocket",
+     "req": 10.0,
+     "unit": "Pcs",
+     "opening": 0.0,
+     "new": 8.0,
+     "daily": {}
+    },
+    {
+     "code": "IMS43",
+     "name": "Gloves",
+     "req": 2.0,
+     "unit": "Box",
+     "opening": 0.0,
+     "new": 0.0,
+     "daily": {}
+    }
+   ],
+   "import_report": [
+    {
+     "item": "Panty",
+     "sheet_stock": 18,
+     "corrected_stock": 86.0
+    },
+    {
+     "item": "Bed sheet",
+     "sheet_stock": 3,
+     "corrected_stock": 4.0
+    },
+    {
+     "item": "Oil LT",
+     "sheet_stock": 2,
+     "corrected_stock": 3.0
+    },
+    {
+     "item": "SHOWER GEL",
+     "sheet_stock": -2,
+     "corrected_stock": 5.0
+    },
+    {
+     "item": "SHAMPOO",
+     "sheet_stock": 10,
+     "corrected_stock": 15.0
+    },
+    {
+     "item": "SURF",
+     "sheet_stock": 0,
+     "corrected_stock": 8.0
+    },
+    {
+     "item": "R2 -FLOOR CLEANER",
+     "sheet_stock": 4,
+     "corrected_stock": 13.0
+    },
+    {
+     "item": "ROOM FRESHNER",
+     "sheet_stock": 8,
+     "corrected_stock": 9.0
+    },
+    {
+     "item": "Phynyle Liquid",
+     "sheet_stock": 5,
+     "corrected_stock": 12.0
+    },
+    {
+     "item": "DUSTBIN BAG (SMALL BAG)",
+     "sheet_stock": 12,
+     "corrected_stock": 150.0
+    },
+    {
+     "item": "DUSTBIN BAG (LARGE BAG)",
+     "sheet_stock": 3,
+     "corrected_stock": 141.0
+    },
+    {
+     "item": "DRY MOP REPIL",
+     "sheet_stock": 0,
+     "corrected_stock": 16.0
+    },
+    {
+     "item": "WET MOP REPIL",
+     "sheet_stock": -1,
+     "corrected_stock": 10.0
+    },
+    {
+     "item": "HARPIC",
+     "sheet_stock": 4,
+     "corrected_stock": 6.0
+    },
+    {
+     "item": "GARBGE BAG",
+     "sheet_stock": 0,
+     "corrected_stock": 5.0
+    },
+    {
+     "item": "M FOLD",
+     "sheet_stock": 2,
+     "corrected_stock": 0.0
+    },
+    {
+     "item": "LEVENDER GLASS DIFFUSER",
+     "sheet_stock": 0,
+     "corrected_stock": 5.0
+    },
+    {
+     "item": "TOILET ROLL",
+     "sheet_stock": 0,
+     "corrected_stock": 150.0
+    },
+    {
+     "item": "Dettol",
+     "sheet_stock": 8,
+     "corrected_stock": 10.0
+    },
+    {
+     "item": "Candle",
+     "sheet_stock": 3,
+     "corrected_stock": 20.0
+    },
+    {
+     "item": "Facial Tissues",
+     "sheet_stock": 0,
+     "corrected_stock": 1.0
+    },
+    {
+     "item": "Power Mask Facial Kit 2060",
+     "sheet_stock": 0,
+     "corrected_stock": 1.0
+    },
+    {
+     "item": "Power mask facial kit 2020",
+     "sheet_stock": 0,
+     "corrected_stock": 1.0
+    },
+    {
+     "item": "Ear Buds",
+     "sheet_stock": 4,
+     "corrected_stock": 8.0
+    },
+    {
+     "item": "Power Mask facial Kit 2030",
+     "sheet_stock": 0,
+     "corrected_stock": 1.0
+    },
+    {
+     "item": "Waxing strips",
+     "sheet_stock": 0,
+     "corrected_stock": 2.0
+    },
+    {
+     "item": "Floor cleaner brush",
+     "sheet_stock": 0,
+     "corrected_stock": 1.0
+    },
+    {
+     "item": "Mirror dustry cloth",
+     "sheet_stock": 0,
+     "corrected_stock": 4.0
+    },
+    {
+     "item": "Tissues",
+     "sheet_stock": 0,
+     "corrected_stock": 5.0
+    },
+    {
+     "item": "Coolin",
+     "sheet_stock": 0,
+     "corrected_stock": 8.0
+    },
+    {
+     "item": "Dry mop set",
+     "sheet_stock": 0,
+     "corrected_stock": 1.0
+    },
+    {
+     "item": "Luffaa Bath Scrub",
+     "sheet_stock": -4,
+     "corrected_stock": 42.0
+    },
+    {
+     "item": "Fruit Scrub",
+     "sheet_stock": 0,
+     "corrected_stock": 3.0
+    },
+    {
+     "item": "Anti TAN Set",
+     "sheet_stock": 0,
+     "corrected_stock": 2.0
+    },
+    {
+     "item": "Scrub Brush (HARD )",
+     "sheet_stock": 0,
+     "corrected_stock": 1.0
+    }
+   ]
+  }
+ ]
+}

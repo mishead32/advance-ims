@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block crumb %}/ <a href="{{ url_for('home') }}">Companies</a> / <a href="{{ url_for('dashboard', slug=c.slug) }}">{{ c.name }}</a> / Physical count{% endblock %}
+{% block content %}
+<h1>Physical stock count</h1>
+<p class="sub">Count what is actually on the shelf and enter it. The app records the difference as a "count adjustment".
+Leave an item blank if you did not count it.</p>
+<form method="get" class="card" style="display:flex;gap:12px;align-items:flex-end;margin-bottom:16px">
+  <div><label>Count date</label><input class="input" type="date" name="date" max="{{ today }}" value="{{ d }}" onchange="this.form.submit()"></div>
+</form>
+<form method="post" data-once>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="date" value="{{ d }}">
+  <div class="card">
+    <div class="toolbar"><h2 style="margin:0">Counted quantity</h2><span style="flex:1"></span><input class="input search" id="itemFilter" placeholder="Find item..."></div>
+    <div class="items-grid">
+      {% for it in items %}
+      <div class="itemrow" data-name="{{ it.name|lower }}">
+        <div><div class="n">{{ it.name }}</div><div class="s">{{ it.code }} · System stock: <b>{{ system[it.id]|qty }} {{ it.unit }}</b></div></div>
+        <input class="input" name="q_{{ it.id }}" inputmode="decimal" placeholder="count">
+      </div>
+      {% endfor %}
+    </div>
+    <label>Reason</label><input class="input" name="note" value="Physical stock count">
+  </div>
+  <div class="sticky-save"><span class="note"><b id="filledCount">0</b> item(s) counted</span>
+    <button class="btn warn" type="submit">Save count</button></div>
+</form>
+{% endblock %}

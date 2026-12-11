@@ -1,0 +1,40 @@
+# Render blueprint for GCS Advance IMS System.
+# Render reads this file when you choose "New > Blueprint" and pick your GitHub repo.
+services:
+  - type: web
+    name: gcs-advance-ims
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CRON_KEY
+        generateValue: true
+      - key: DATABASE_URL          # Supabase > Connect > Session pooler connection string
+        sync: false
+      - key: SUPABASE_URL          # Supabase > Project Settings > API > Project URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY  # Supabase > Project Settings > API keys > service_role (secret)
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: ims-uploads
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD        # your admin password (min 8 characters)
+        sync: false
+      - key: ALERT_EMAILS
+        value: rajsinghrana45@gmail.com
+      - key: MAIL_PROVIDER
+        value: appsscript
+      - key: MAIL_WEBHOOK_URL      # Apps Script web app URL (ends with /exec)
+        sync: false
+      - key: MAIL_WEBHOOK_KEY      # the secret key you put in the Apps Script
+        sync: false
+      - key: APP_URL               # your Render address, e.g. https://gcs-advance-ims.onrender.com
+        sync: false

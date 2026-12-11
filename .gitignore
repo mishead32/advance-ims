@@ -1,0 +1,8 @@
+# never upload these to GitHub
+.env
+*.db
+uploads/
+__pycache__/
+*.pyc
+.venv/
+venv/

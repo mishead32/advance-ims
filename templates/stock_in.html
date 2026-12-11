@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Add stock · {{ c.name }}{% endblock %}
+{% block crumb %}/ <a href="{{ url_for('home') }}">Companies</a> / <a href="{{ url_for('dashboard', slug=c.slug) }}">{{ c.name }}</a> / Add stock{% endblock %}
+{% block content %}
+<h1 class="fade-in">Add new stock</h1>
+<p class="sub">Enter what was received and upload the purchase bill. The bill is required.</p>
+<form method="post" enctype="multipart/form-data" data-once>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="card">
+    <div class="form-head">
+      <div><label>Date received</label><input class="input" type="date" name="date" max="{{ today }}" value="{{ form.get('date', today) }}" required></div>
+      <div><label>Vendor / shop</label><input class="input" name="vendor" value="{{ form.get('vendor','') }}" placeholder="e.g. ABC Traders"></div>
+      <div><label>Bill number</label><input class="input" name="bill_no" value="{{ form.get('bill_no','') }}"></div>
+      <div><label>Bill amount (₹, optional)</label><input class="input" name="amount" inputmode="decimal" value="{{ form.get('amount','') }}"></div>
+    </div>
+    <div style="margin-top:16px">
+      <label class="upload">
+        <input type="file" name="bill" accept="image/*,application/pdf" required>
+        <div class="big">🧾</div><b>Upload purchase bill</b>
+        <div class="note fname">Photo or PDF, up to 10 MB. On a phone you can take a photo directly.</div>
+      </label>
+      <img class="preview" alt="Bill preview">
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="toolbar"><h2 style="margin:0">Quantity received</h2><span style="flex:1"></span>
+      <input class="input search" id="itemFilter" placeholder="Find item..."></div>
+    <div class="items-grid">
+      {% for it in items %}
+      <div class="itemrow" data-name="{{ it.name|lower }}">
+        <div><div class="n">{{ it.name }}</div><div class="s">{{ it.code }} · {{ it.unit }} · monthly need {{ it.monthly_req|qty }}</div></div>
+        <input class="input" name="q_{{ it.id }}" inputmode="decimal" placeholder="0" value="{{ form.get('q_%d'|format(it.id),'') }}">
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="sticky-save">
+    <span class="note"><b id="filledCount">0</b> item(s) entered</span>
+    <div style="display:flex;gap:10px"><a class="btn" href="{{ url_for('dashboard', slug=c.slug) }}">Cancel</a>
+    <button class="btn green" type="submit">Save stock &amp; bill</button></div>
+  </div>
+</form>
+{% endblock %}

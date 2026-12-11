@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{% block title %}GCS Advance IMS{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<canvas id="bg3d" data-intensity="{% block bgintensity %}0.4{% endblock %}"></canvas>
+<div class="wrap">
+{% if me %}
+<header class="top">
+  <a class="logo" href="{{ url_for('home') }}"><span class="cube">IMS</span><span>GCS Advance IMS</span></a>
+  <span class="crumb">{% block crumb %}{% endblock %}</span>
+  <span class="spacer"></span>
+  {% if me.is_admin %}<a class="btn sm ghost" href="{{ url_for('admin') }}">⚙ Admin</a>{% endif %}
+  <span class="who">{{ me.name }} · {{ 'Admin' if me.is_admin else (me.company.name if me.company else 'All companies') }}</span>
+  <a class="btn sm ghost" href="{{ url_for('change_password') }}">🔑</a>
+  <form method="post" action="{{ url_for('logout') }}" style="margin:0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn sm">Log out</button>
+  </form>
+</header>
+{% endif %}
+{% block body %}
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
+</div>
+<script type="module" src="{{ url_for('static', filename='js/bg3d.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

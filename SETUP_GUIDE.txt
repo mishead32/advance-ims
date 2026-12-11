@@ -1,0 +1,274 @@
+==================================================================
+  GCS ADVANCE IMS SYSTEM - STEP-BY-STEP SETUP GUIDE
+  Stock management for Bodyzone & Spa Kora
+==================================================================
+
+WHAT YOU ARE SETTING UP
+-----------------------
+A website (only for your team, password protected) where:
+  - You log in and choose BODYZONE or SPA KORA.
+  - Each company has a dashboard with every item:
+      B Item name | C Monthly requirement | D Qty type
+      E Previous month stock (last month's closing, carried forward automatically)
+      F New stock added | G Total available = E + F (calculated, never typed)
+      H Till date consumption | L NET STOCK IN HAND | day-wise consumption 1-31
+  - Colours: GREEN = above 50% of monthly requirement (sufficient)
+             YELLOW = 26%-50% (re-order by month end)
+             RED = 25% or less (re-order immediately)
+  - Adding new stock REQUIRES uploading the bill (photo or PDF).
+  - Daily consumption REQUIRES uploading the sign register photo.
+  - Stock can never go below zero (the app blocks it).
+  - Emails to rajsinghrana45@gmail.com: instantly when an item turns
+    yellow/red, plus a daily 9:00 AM reminder with "suggested order" quantity.
+  - Admin panel: both companies, users & passwords, items, physical
+    stock count, all bills/photos, Excel download in the old IMS layout.
+  - Starting data = your Dec-2026 tabs (Bodyzone 36 items, Spa Kora 40).
+
+HOW IT FITS TOGETHER (all free plans)
+  GitHub   = stores the code (private)
+  Render   = runs the website
+  Supabase = stores the data + bill/register photos
+             (Render's free disk is wiped on every restart, so we can't keep files there)
+  Google Apps Script = sends the emails from your Gmail
+             (Render's free plan blocks normal email sending)
+  GitHub Actions = presses the "daily reminder" button at 9:00 AM
+
+Time needed: about 1 hour, one time. You need: a Gmail account, a
+GitHub account, and Chrome.
+
+FILES IN THIS FOLDER (do not rename them)
+  app.py, models.py, stock.py, storage.py, mailer.py  - the program
+  templates\, static\       - the pages, design, 3D animation
+  seed\dec2026_seed.json    - starting items & Dec-2026 stock
+  requirements.txt, render.yaml, .python-version - for Render
+  .github\workflows\daily-reminder.yml - daily 9 AM reminder
+  apps_script\MailRelay.gs  - email sender (goes into Google)
+  run_local.bat             - optional test on your own PC
+  .env.example, .gitignore  - settings templates
+
+
+==================================================================
+PART A - (Optional) Test it on your own PC first   (10 min)
+==================================================================
+ 1. Python must be installed (you installed it for the Tally scripts).
+    Check: press Windows key + R, type  cmd , press Enter, type
+    python --version  and press Enter. You should see Python 3.x.
+ 2. Open the folder  Documents > Advance IMS System
+ 3. Double-click  run_local.bat
+    (If Windows warns: "More info" > "Run anyway".)
+    First time it installs packages (1-2 minutes). Then it shows:
+       Open this in Chrome:  http://127.0.0.1:5000
+ 4. Open Chrome, go to  http://127.0.0.1:5000
+    Username: admin
+    Password: ChooseAStrongPassword1   (from the .env file it created)
+ 5. Click around: Bodyzone, Spa Kora, add stock, consumption, admin.
+ 6. To stop: close the black window.
+ NOTE: this test creates "ims_local.db" and an "uploads" folder.
+ Do NOT upload those (or .env) to GitHub in Part E.
+
+
+==================================================================
+PART B - Supabase: database + photo storage   (15 min)
+==================================================================
+ 1. Go to  supabase.com  > Start your project > sign in with GitHub
+    (or your email).
+ 2. Click  New project.
+      Name:     gcs-advance-ims
+      Database password: click "Generate a password", then COPY it into
+                Notepad (you need it in step 4). Keep it secret.
+      Region:   Mumbai (South Asia) or Singapore
+    Click  Create new project. Wait 1-2 minutes.
+
+ 3. Create the photo storage:
+    Left menu > Storage > New bucket
+      Name:  ims-uploads      (exactly like this)
+      Public bucket:  OFF     (keep it private - very important)
+    Click Save/Create.
+
+ 4. Copy the database address:
+    Click the green  Connect  button at the top of the project page.
+    Choose  "Session pooler"  (NOT "Direct connection" - Render needs the pooler).
+    Copy the URI. It looks like:
+      postgresql://postgres.abcdxyz:[YOUR-PASSWORD]@aws-0-ap-south-1.pooler.supabase.com:5432/postgres
+    Paste it in Notepad and replace  [YOUR-PASSWORD]  (including the
+    square brackets) with the database password from step 2.
+    This full line = DATABASE_URL
+
+ 5. Copy the storage keys:
+    Left menu > Project Settings (gear) > API (or "Data API" / "API Keys")
+      Project URL  (https://xxxx.supabase.co)       = SUPABASE_URL
+      service_role key (secret - click "Reveal")    = SUPABASE_SERVICE_KEY
+    Keep the service_role key secret. Never share it or put it on GitHub.
+
+
+==================================================================
+PART C - Email sender (Google Apps Script)   (10 min)
+==================================================================
+ 1. Go to  script.google.com  (signed in with the Gmail that should
+    send the alerts) > New project.
+ 2. Rename it (top-left "Untitled project") to:  GCS IMS Mail Relay
+ 3. Delete the code shown. On your PC open  apps_script\MailRelay.gs
+    with Notepad, Ctrl+A, Ctrl+C, then paste (Ctrl+V) in Apps Script.
+    Click the Save icon.
+ 4. At the top, choose the function  setupKey  and click  Run.
+    Allow permissions: Review permissions > your account > if you see
+    "Google hasn't verified this app": Advanced > Go to ... (unsafe) > Allow.
+    (It is your own script, so this warning is normal.)
+ 5. The log at the bottom shows:  MAIL_WEBHOOK_KEY = xxxxxxxx-....
+    Copy that key to Notepad          = MAIL_WEBHOOK_KEY
+ 6. Click  Deploy > New deployment > gear icon > Web app
+      Execute as:      Me
+      Who has access:  Anyone
+    Click Deploy (allow permissions again if asked).
+    Copy the Web app URL (ends with /exec)  = MAIL_WEBHOOK_URL
+
+
+==================================================================
+PART D - Put the code on GitHub   (10 min)
+==================================================================
+ 1. Go to  github.com  > top-right "+" > New repository
+      Repository name:  advance-ims
+      Choose:  PRIVATE   (important)
+    Click Create repository.
+ 2. Click the link  "uploading an existing file".
+ 3. Open  Documents > Advance IMS System  on your PC. Select everything
+    (Ctrl+A) EXCEPT: .env, ims_local.db and the uploads folder
+    (those only exist if you did Part A - hold Ctrl and click them to
+    unselect). Drag the selection into the GitHub page.
+ 4. Wait until all files are listed. Check these are there:
+      app.py, render.yaml, requirements.txt, .python-version,
+      templates/..., static/..., seed/..., .github/workflows/daily-reminder.yml
+ 5. Click  Commit changes.
+
+
+==================================================================
+PART E - Put the website live on Render   (15 min)
+==================================================================
+ 1. Go to  render.com  > Get Started > sign in with GitHub.
+ 2. Click  New +  >  Blueprint.
+ 3. Connect your GitHub (allow Render to see the "advance-ims" repo)
+    and select  advance-ims.  Render reads render.yaml automatically.
+ 4. Render asks for the values marked "sync: false". Paste from Notepad:
+      DATABASE_URL          = from Part B step 4
+      SUPABASE_URL          = from Part B step 5
+      SUPABASE_SERVICE_KEY  = from Part B step 5
+      ADMIN_PASSWORD        = choose a strong admin password (min 8)
+      MAIL_WEBHOOK_URL      = from Part C step 6
+      MAIL_WEBHOOK_KEY      = from Part C step 5
+      APP_URL               = https://gcs-advance-ims.onrender.com
+                              (fix it after step 6 if your address differs)
+    Click  Apply / Deploy Blueprint.
+ 5. Wait 3-6 minutes until it says "Live". If it fails, open the
+    service > Logs and send me a screenshot.
+ 6. Your website address is shown at the top, e.g.
+       https://gcs-advance-ims.onrender.com
+    If it's different from APP_URL: service > Environment > edit
+    APP_URL > Save (Render redeploys by itself).
+ 7. Open the address, log in with  admin  + your ADMIN_PASSWORD.
+    On first start the app creates both companies and loads the
+    Dec-2026 data from your IMS sheets.
+
+
+==================================================================
+PART F - Daily 9:00 AM reminder (GitHub Actions)   (5 min)
+==================================================================
+ 0. Add the reminder file to GitHub (Windows could not save the hidden
+    ".github" folder, so it is in the folder  github_action  instead):
+    a) In your advance-ims repo click  Add file > Create new file.
+    b) In the name box type exactly:   .github/workflows/daily-reminder.yml
+       (typing each / makes a folder - that is correct).
+    c) Open  github_action\daily-reminder.yml  in Notepad, Ctrl+A, Ctrl+C,
+       paste into the big box on GitHub, click  Commit changes.
+    (No need to upload the github_action folder itself.)
+ 1. In Render: your service > Environment > find CRON_KEY > copy its value.
+ 2. In GitHub: your advance-ims repo > Settings > Secrets and variables
+    > Actions > New repository secret. Add two secrets:
+      Name: APP_URL    Value: https://gcs-advance-ims.onrender.com  (your address, no / at the end)
+      Name: CRON_KEY   Value: (the value from step 1)
+ 3. Test it: repo > Actions tab > "Daily stock reminder" > Run workflow.
+    After 1-2 minutes it turns green, and an email arrives if any item
+    is yellow/red.
+ From now on it runs every day at 9:00 AM by itself.
+
+
+==================================================================
+PART G - First-day setup inside the app   (20 min)
+==================================================================
+ 1. Admin panel (⚙ Admin, top right) > Email reminders >
+    "Send test email". Check rajsinghrana45@gmail.com (and spam).
+ 2. Admin panel > Add a user - one per store in-charge:
+      e.g. username bz.store, Company = Bodyzone Fitness & Spa, Role = Staff
+           username sk.store, Company = Spa Kora,               Role = Staff
+    Staff only see their own company. Admin sees everything.
+ 3. SPA KORA - do a PHYSICAL STOCK COUNT first:
+    The old Spa Kora sheet had wrong totals (35 of 40 items). The app
+    recalculated Total = Previous + New, so a few numbers may differ from
+    the shelf. Admin panel > "Import check" shows each difference.
+    Spa Kora dashboard > "Physical stock count" > enter what is really
+    on the shelf for each item > Save count. Done - figures are now exact.
+    (Bodyzone's sheet was consistent; a count is still good practice.)
+ 4. Click your key icon (🔑, top right) to change your password anytime.
+
+
+==================================================================
+DAILY USE (for the store in-charge)
+==================================================================
+ NEW STOCK ARRIVED:
+   Dashboard > "+ Add new stock (with bill)" > date, vendor, bill no.
+   > upload bill photo/PDF > type quantity for each item received > Save.
+ DAILY CONSUMPTION:
+   Dashboard > "Daily consumption (with register photo)" > pick date >
+   take/upload the signed register photo > type quantity used > Save.
+   (If someone enters more than is in stock, the app refuses.)
+ MONTH CHANGE: nothing to do. On the 1st, last month's closing stock
+   becomes "Previous month stock" automatically. No copying tabs.
+ MISTAKE? Admin > company > History > "Remove" (asks a reason; the
+   entry stays visible as deleted for audit), then enter it again.
+ EXCEL: Dashboard > "⬇ Excel" downloads the month in the IMS layout.
+
+
+==================================================================
+GOOD TO KNOW (free plans)
+==================================================================
+ - Render free: the site "sleeps" after 15 minutes with no visitors.
+   The first open after that takes up to ~1 minute. Then it's fast.
+ - Supabase free: pauses a project after 7 days without activity. The
+   daily 9 AM reminder keeps it active.
+ - Free storage is about 1 GB: photos are automatically shrunk, enough
+   for years of bills and register photos.
+
+
+==================================================================
+SAFETY CHECKLIST
+==================================================================
+ [ ] GitHub repo is PRIVATE
+ [ ] Supabase bucket "ims-uploads" is PRIVATE (Public = OFF)
+ [ ] service_role key only in Render (never on GitHub)
+ [ ] .env file NOT uploaded to GitHub
+ [ ] Strong admin password; each staff member has their own login
+ [ ] Turn on 2-Step Verification on GitHub, Render, Supabase, Gmail
+
+
+==================================================================
+TROUBLESHOOTING
+==================================================================
+ Render deploy fails
+   > Service > Logs. "could not connect to server": DATABASE_URL wrong -
+     use the SESSION POOLER string, password filled in, no [ ] brackets.
+ Page shows "Your session expired"
+   > Refresh the page and try again (forms expire after logout/12 hours).
+ Upload fails "Could not save the file to storage (400/404)"
+   > Bucket name must be exactly  ims-uploads ; SUPABASE_SERVICE_KEY must
+     be the service_role key (not the anon key).
+ Test email not received
+   > Admin panel shows the mail service. Check MAIL_PROVIDER=appsscript,
+     MAIL_WEBHOOK_URL ends with /exec, key matches, Apps Script deployed
+     with access "Anyone". Look in Gmail spam.
+ GitHub Action red / 403
+   > CRON_KEY secret doesn't match Render's CRON_KEY, or APP_URL wrong.
+ Forgot admin password
+   > Render > Environment: the password there is only used on the very
+     first start. Ask me - a reset takes 2 minutes.
+
+ Anything else: send a screenshot.
+==================================================================

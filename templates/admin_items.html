@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block crumb %}/ <a href="{{ url_for('admin') }}">Admin</a> / {{ c.name }} items{% endblock %}
+{% block content %}
+<h1>{{ c.name }} · Items</h1>
+<p class="sub">Change item names, units and monthly requirement. Untick "Active" to hide an item you no longer stock.</p>
+<form method="post" class="card" style="margin-bottom:16px;display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="add">
+  <div><label>New item name</label><input class="input" name="name" required></div>
+  <div><label>Qty. type</label><input class="input" name="unit" value="Pcs"></div>
+  <div><label>Monthly requirement</label><input class="input" name="req" inputmode="decimal" value="0"></div>
+  <button class="btn green">＋ Add item</button>
+</form>
+<form method="post" class="card" style="padding:0">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="save">
+  <div class="tablewrap"><table class="list">
+    <tr><th>Code</th><th>Item name</th><th>Qty. type</th><th>Monthly requirement</th><th>Active</th></tr>
+    {% for it in items %}
+    <tr><td class="note">{{ it.code }}</td>
+      <td><input class="input" name="name_{{ it.id }}" value="{{ it.name }}"></td>
+      <td><input class="input" name="unit_{{ it.id }}" value="{{ it.unit }}" style="max-width:120px"></td>
+      <td><input class="input" name="req_{{ it.id }}" value="{{ it.monthly_req|qty }}" style="max-width:120px"></td>
+      <td><input type="checkbox" name="active_{{ it.id }}" {{ 'checked' if it.active }}></td></tr>
+    {% endfor %}
+  </table></div>
+  <div style="padding:14px"><button class="btn primary">Save changes</button></div>
+</form>
+{% endblock %}

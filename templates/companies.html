@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block bgintensity %}0.8{% endblock %}
+{% block content %}
+<h1 class="fade-in">Select company</h1>
+<p class="sub">Live stock status for {{ today.strftime('%B %Y') }}. Click a company to open its dashboard.</p>
+<div class="companies">
+{% for c, s in cards %}
+  {% set total = s.rows|length or 1 %}
+  <a class="ccard {{ 'bz' if c.slug=='bodyzone' else 'sk' }}" data-tilt href="{{ url_for('dashboard', slug=c.slug) }}">
+    <div class="badge3d">{{ 'BZ' if c.slug=='bodyzone' else 'SK' }}</div>
+    <h2>{{ c.name }}</h2>
+    <div class="m">{{ s.rows|length }} items · {{ s.month|monthname }}</div>
+    <div class="stat">
+      <div class="g"><b data-count="{{ s.counts.green }}">0</b>Sufficient</div>
+      <div class="y"><b data-count="{{ s.counts.yellow }}">0</b>Re-order soon</div>
+      <div class="r"><b data-count="{{ s.counts.red }}">0</b>Re-order now</div>
+    </div>
+    <div class="bar">
+      <span style="width:0;background:var(--green)" data-w="{{ (s.counts.green/total*100)|round(1) }}%"></span>
+      <span style="width:0;background:var(--yellow)" data-w="{{ (s.counts.yellow/total*100)|round(1) }}%"></span>
+      <span style="width:0;background:var(--red)" data-w="{{ (s.counts.red/total*100)|round(1) }}%"></span>
+    </div>
+    <div class="open"><span>Open dashboard</span><span>→</span></div>
+  </a>
+{% endfor %}
+</div>
+{% endblock %}

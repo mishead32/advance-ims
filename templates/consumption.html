@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Daily consumption · {{ c.name }}{% endblock %}
+{% block crumb %}/ <a href="{{ url_for('home') }}">Companies</a> / <a href="{{ url_for('dashboard', slug=c.slug) }}">{{ c.name }}</a> / Consumption{% endblock %}
+{% block content %}
+<h1 class="fade-in">Daily consumption</h1>
+<p class="sub">Enter what was used and upload a photo of the signed register for that day. The photo is required.</p>
+<form method="get" class="card" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px">
+  <div><label>Consumption date</label><input class="input" type="date" name="date" max="{{ today }}" value="{{ on }}" onchange="this.form.submit()"></div>
+  <p class="note" style="margin:0 0 8px">"In stock" below is the quantity available on this date.</p>
+</form>
+<form method="post" enctype="multipart/form-data" data-once>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="date" value="{{ on }}">
+  <div class="card">
+    <label class="upload">
+      <input type="file" name="register" accept="image/*,application/pdf" capture="environment" required>
+      <div class="big">📸</div><b>Upload sign register photo ({{ on.strftime('%d %b %Y') }})</b>
+      <div class="note fname">Take a clear photo of the signed register page. Up to 10 MB.</div>
+    </label>
+    <img class="preview" alt="Register preview">
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="toolbar"><h2 style="margin:0">Quantity used</h2><span style="flex:1"></span>
+      <input class="input search" id="itemFilter" placeholder="Find item..."></div>
+    <div class="items-grid">
+      {% for it in items %}
+      {% set a = avail[it.id] %}
+      <div class="itemrow" data-name="{{ it.name|lower }}">
+        <div><div class="n">{{ it.name }}</div>
+          <div class="s">{{ it.code }} · In stock: <b style="color:{{ '#f87171' if a <= 0 else '#86efac' }}">{{ a|qty }} {{ it.unit }}</b></div></div>
+        <input class="input" name="q_{{ it.id }}" inputmode="decimal" placeholder="0" {{ 'disabled' if a <= 0 }}
+               value="{{ form.get('q_%d'|format(it.id),'') }}" title="{{ 'No stock available' if a <= 0 }}">
+      </div>
+      {% endfor %}
+    </div>
+    <label>Note (optional)</label><input class="input" name="note" value="{{ form.get('note','') }}" placeholder="e.g. used for deep cleaning">
+  </div>
+  <div class="sticky-save">
+    <span class="note"><b id="filledCount">0</b> item(s) entered</span>
+    <div style="display:flex;gap:10px"><a class="btn" href="{{ url_for('dashboard', slug=c.slug) }}">Cancel</a>
+    <button class="btn primary" type="submit">Save consumption &amp; photo</button></div>
+  </div>
+</form>
+{% endblock %}

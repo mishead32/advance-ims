@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block crumb %}/ Admin panel{% endblock %}
+{% block content %}
+<h1 class="fade-in">Admin panel</h1>
+<p class="sub">All companies, users, items and email alerts.</p>
+
+<div class="grid kpis">
+{% for c in comps %}
+  <div class="kpi b">
+    <div class="l">{{ c.name }}</div><div class="v" style="font-size:20px"><a href="{{ url_for('dashboard', slug=c.slug) }}" style="color:var(--text)">Open dashboard →</a></div>
+    <div class="h"><a href="{{ url_for('admin_items', slug=c.slug) }}">Items</a> · <a href="{{ url_for('stock_count', slug=c.slug) }}">Physical count</a> · <a href="{{ url_for('uploads', slug=c.slug) }}">Uploads</a></div>
+  </div>
+{% endfor %}
+</div>
+
+<div class="card" id="users" style="margin-bottom:16px">
+  <h2>Users &amp; passwords</h2>
+  <table class="list">
+    <tr><th>Username</th><th>Name</th><th>Role</th><th>Company</th><th>Status</th><th>Actions</th></tr>
+    {% for u in users %}
+    <tr><td><b>{{ u.username }}</b></td><td>{{ u.name }}</td><td>{{ 'Admin (all data)' if u.is_admin else 'Staff' }}</td>
+      <td>{{ u.company.name if u.company else 'All companies' }}</td><td>{{ 'Active' if u.active else 'Disabled' }}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <form method="post" action="{{ url_for('admin_users') }}" onsubmit="const p=prompt('New password for {{ u.username }} (min 8 characters):'); if(!p) return false; this.password.value=p;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="reset">
+          <input type="hidden" name="user_id" value="{{ u.id }}"><input type="hidden" name="password"><button class="btn sm">Reset password</button></form>
+        {% if u.id != me.id %}<form method="post" action="{{ url_for('admin_users') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="toggle">
+          <input type="hidden" name="user_id" value="{{ u.id }}"><button class="btn sm {{ 'danger' if u.active }}">{{ 'Disable' if u.active else 'Enable' }}</button></form>{% endif %}
+      </td></tr>
+    {% endfor %}
+  </table>
+  <hr class="sep">
+  <h2>Add a user</h2>
+  <form method="post" action="{{ url_for('admin_users') }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="create">
+    <div><label>Username</label><input class="input" name="username" required></div>
+    <div><label>Full name</label><input class="input" name="name"></div>
+    <div><label>Password (min 8)</label><input class="input" name="password" type="password" minlength="8" required></div>
+    <div><label>Role</label><select class="input" name="role"><option value="staff">Staff</option><option value="admin">Admin (sees everything)</option></select></div>
+    <div><label>Company</label><select class="input" name="company_id"><option value="">All companies</option>
+      {% for c in comps %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+    <button class="btn green">Create user</button>
+  </form>
+  <p class="note">Staff users only see the company you give them. Admin users see Bodyzone and Spa Kora and this panel.</p>
+</div>
+
+<div class="card" id="email" style="margin-bottom:16px">
+  <h2>Email reminders</h2>
+  <p>Alerts go to: <b>{{ recipients|join(', ') }}</b> · Mail service: <b>{{ mail_provider }}</b>
+    {% if mail_provider == 'none' %}<span class="pill red">Not set up yet - see guide Part D</span>{% endif %}</p>
+  <ul class="note">
+    <li><b>Instant alert</b>: when a consumption entry makes any item go YELLOW or RED.</li>
+    <li><b>Daily reminder</b> (9:00 AM): list of all YELLOW and RED items with suggested order quantity.</li>
+  </ul>
+  <div class="actions">
+    <form method="post" action="{{ url_for('test_email') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">✉ Send test email</button></form>
+    <form method="post" action="{{ url_for('send_reminder_now') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn primary">Send stock reminder now</button></form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Import check (old IMS sheet, Dec-2026)</h2>
+  <p class="note">When the old sheets were loaded, Total stock was recalculated as Previous + New (your rule).
+  Where the old sheet showed a different stock in hand, it is listed here. Do a <b>physical stock count</b> to set the true figures.</p>
+  {% for c in comps %}
+    <h3 style="margin:14px 0 6px">{{ c.name }}: {{ reports[c.id]|length }} difference(s)</h3>
+    {% if reports[c.id] %}
+    <div class="tablewrap" style="max-height:260px"><table class="list">
+      <tr><th>Item</th><th>Old sheet stock in hand</th><th>Recalculated (Prev + New − Used)</th></tr>
+      {% for r in reports[c.id] %}<tr><td>{{ r.item }}</td><td>{{ r.sheet_stock|qty }}</td><td><b>{{ r.corrected_stock|qty }}</b></td></tr>{% endfor %}
+    </table></div>
+    <a class="btn sm warn" style="margin-top:8px" href="{{ url_for('stock_count', slug=c.slug) }}">Do physical count for {{ c.name }}</a>
+    {% else %}<p class="note">No differences - the old sheet was consistent.</p>{% endif %}
+  {% endfor %}
+</div>
+{% endblock %}
