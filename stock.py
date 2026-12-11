@@ -4,10 +4,10 @@ from the stock movements (opening, purchases, consumption, adjustments).
 For a month:
   E  Previous month stock   = everything before the 1st of the month (last month's closing)
   F  New stock added        = purchases (IN) during the month
-  G  Total stock available  = E + F
+  G  Total stock in month   = E + F
   H  Till date consumption  = consumption (OUT) during the month
   A  Adjustments            = corrections after a physical count during the month (+/-)
-  L  Net stock in hand      = G - H + A
+  L  Net stock in hand (carries forward to next month's E)      = G - H + A
   %  Stock in hand %        = L / monthly requirement
 Status: above 50% = GREEN (sufficient), 26-50% = YELLOW (re-order by month end),
         25% or less = RED (re-order immediately).

@@ -121,8 +121,8 @@ def _month_tab(c, ym):
     s = stock.month_summary(c, ym)
     days = list(range(1, s["ndays"] + 1))
     head = ["Code", "Item Name", "Monthly Requirement", "Qty. Type", "Previous month stock",
-            "New stock added", "Total stock available", "Till date consumption", "Count adjustment",
-            "NET STOCK IN HAND", "Stock %", "Status", "Suggested order"] + [str(d) for d in days]
+            "New stock added", "Total stock in month (Previous + New)", "Till date consumption", "Count adjustment",
+            "Net stock in hand (carries forward)", "Stock %", "Status", "Suggested order"] + [str(d) for d in days]
     rows = [head]
     for r in s["rows"]:
         rows.append([r["code"], r["name"], r["req"], r["unit"], r["E"], r["F"], r["G"], r["H"], r["A"],

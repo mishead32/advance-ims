@@ -489,8 +489,8 @@ def export(slug):
     ws = wb.active
     ws.title = datetime.strptime(ym, "%Y-%m").strftime("%b%Y")
     head = ["Code", "Item Name", "Monthly Requirement", "Qty. Type", "Previous month stock",
-            "New stock added in month", "Total Stock available (Prev + New)", "Till Date Consumption",
-            "Adjustment", "Net Stock in Hand", "Stock in Hand %", "Status"]
+            "New stock added", "Total stock in month (Previous + New)", "Till date consumption",
+            "Adjustment", "Net stock in hand (carries forward to next month)", "Stock in hand %", "Status"]
     ws.append([f"{c.name} - Stock for {fmt_month(ym)}"])
     ws.append(head + [str(d) for d in range(1, s["ndays"] + 1)])
     fills = {"green": "C6EFCE", "yellow": "FFEB9C", "red": "FFC7CE", "na": "EEEEEE"}

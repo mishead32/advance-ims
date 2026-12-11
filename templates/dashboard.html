@@ -64,7 +64,7 @@
     {% if low %}
     <div class="tablewrap" style="max-height:330px">
     <table class="ims">
-      <tr><th class="left">Item</th><th>Net stock</th><th>Monthly req.</th><th>Stock %</th><th>Suggested order</th></tr>
+      <tr><th class="left">Item</th><th>Net stock in hand</th><th>Monthly req.</th><th>Stock %</th><th>Suggested order</th></tr>
       {% for r in low|sort(attribute='status', reverse=False) %}
       <tr><td class="left"><b>{{ r.name }}</b> <span class="note">{{ r.code }}</span></td>
         <td class="net {{ r.status }}">{{ r.L|qty }} {{ r.unit }}</td><td>{{ r.req|qty }}</td>
@@ -93,12 +93,12 @@
     <thead><tr>
       <th class="stick1 left">Item</th>
       <th>Monthly need</th>
-      <th>Opening stock<small>from last month</small></th>
-      <th>Added</th>
-      <th>Total available</th>
-      <th>Used</th>
+      <th>Previous month stock<small>last month's closing</small></th>
+      <th>New stock added</th>
+      <th>Total stock in month<small>Previous + New</small></th>
+      <th>Till date consumption</th>
       {% if has_adj %}<th>Count adj.</th>{% endif %}
-      <th>In hand</th>
+      <th>Net stock in hand<small>carries forward to next month</small></th>
       <th>Stock level</th><th>Status</th>
       {% for d in range(1, s.ndays+1) %}
         {% set is_today = (s.month == today.strftime('%Y-%m') and d == today.day) %}
@@ -130,8 +130,8 @@
     </tbody>
   </table>
   </div>
-  <p class="note" style="margin-top:10px">Total available = Opening stock + Added. In hand = Total available − Used{{ ' + count adjustments' if has_adj }}.
-     Opening stock is last month's closing stock, carried forward automatically. Numbers 1–{{ s.ndays }} show quantity used on each day.</p>
+  <p class="note" style="margin-top:10px">Total stock in month = Previous month stock + New stock added. Net stock in hand = Total stock in month − Till date consumption{{ ' + count adjustments' if has_adj }}.
+     At month end, Net stock in hand automatically becomes next month's Previous month stock. Numbers 1–{{ s.ndays }} show quantity used on each day.</p>
 </div>
 {% endblock %}
 {% block scripts %}
