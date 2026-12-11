@@ -1,5 +1,5 @@
 /**
- * GCS Advance IMS - email + Google backup helper (free, runs in YOUR Google account).
+ * Advance Inventory Management System (Bodyzone & SPA Kora) - email + Google backup helper (free, runs in YOUR Google account).
  *
  * 1. Emails: Render's free plan blocks normal email, so the app sends emails through here.
  * 2. Nightly backup: the app sends all stock data (saved to a Google Sheet) and every
@@ -7,8 +7,8 @@
  *
  * Setup: see SETUP_GUIDE.txt, Part C. Run setupKey() once, then Deploy > Web app.
  */
-var FOLDER_NAME = 'GCS Advance IMS - Backup';
-var SHEET_NAME = 'GCS Advance IMS - Backup';
+var FOLDER_NAME = 'Advance Inventory Management System - Backup';
+var SHEET_NAME = 'Advance Inventory Management System - Backup';
 
 function setupKey() {
   // Run this ONCE. It creates a secret key and shows it in the log.
@@ -35,14 +35,14 @@ function doPost(e) {
 
 function sendMail_(data) {
   if (!data.to || !data.subject) return { ok: false, error: 'missing to/subject' };
-  MailApp.sendEmail({ to: data.to, subject: data.subject, htmlBody: data.html || '', name: 'GCS Advance IMS' });
+  MailApp.sendEmail({ to: data.to, subject: data.subject, htmlBody: data.html || '', name: data.name || 'Advance Inventory Management System' });
   return { ok: true };
 }
 
 function rootFolder_() {
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('FOLDER_ID');
-  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  if (id) { try { var old = DriveApp.getFolderById(id); if (old.getName() !== FOLDER_NAME) old.setName(FOLDER_NAME); return old; } catch (e) {} }
   var f = DriveApp.createFolder(FOLDER_NAME);
   props.setProperty('FOLDER_ID', f.getId());
   return f;
@@ -62,6 +62,7 @@ function backupSheet_(tabs) {
     DriveApp.getFileById(ss.getId()).moveTo(rootFolder_());
     props.setProperty('SHEET_ID', ss.getId());
   }
+  if (ss.getName() !== SHEET_NAME) ss.rename(SHEET_NAME);
   var names = Object.keys(tabs);
   names.forEach(function (name) {
     var rows = tabs[name];
@@ -87,7 +88,7 @@ function backupSheet_(tabs) {
   if (blank && ss.getSheets().length > 1) ss.deleteSheet(blank);
   var info = ss.getSheetByName('About') || ss.insertSheet('About', 0);
   info.clear();
-  info.getRange(1, 1, 3, 1).setValues([['GCS Advance IMS - automatic nightly backup. Do not edit: every tab is rewritten each night.'],
+  info.getRange(1, 1, 3, 1).setValues([['Advance Inventory Management System (Bodyzone & SPA Kora) - automatic nightly backup. Do not edit: every tab is rewritten each night.'],
     ['Last backup: ' + Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy hh:mm a')],
     ['Bills and register photos: Drive folder "' + FOLDER_NAME + '" > Uploads']]);
   return { ok: true, url: ss.getUrl() };

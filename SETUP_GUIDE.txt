@@ -1,5 +1,5 @@
 ==================================================================
-  GCS ADVANCE IMS SYSTEM - STEP-BY-STEP SETUP GUIDE
+  ADVANCE INVENTORY MANAGEMENT SYSTEM - STEP-BY-STEP SETUP GUIDE
   Stock management for Bodyzone & Spa Kora
 ==================================================================
 
@@ -96,7 +96,7 @@ PART C - Email sender (Google Apps Script)   (10 min)
 ==================================================================
  1. Go to  script.google.com  (signed in with the Gmail that should
     send the alerts) > New project.
- 2. Rename it (top-left "Untitled project") to:  GCS IMS Mail Relay
+ 2. Rename it (top-left "Untitled project") to:  Inventory Mail and Backup
  3. Delete the code shown. On your PC open  apps_script\MailRelay.gs
     with Notepad, Ctrl+A, Ctrl+C, then paste (Ctrl+V) in Apps Script.
     Click the Save icon.
@@ -113,8 +113,8 @@ PART C - Email sender (Google Apps Script)   (10 min)
     Copy the Web app URL (ends with /exec)  = MAIL_WEBHOOK_URL
 
  NOTE: the same script also makes the NIGHTLY BACKUP in this Google account:
-   - Google Sheet "GCS Advance IMS - Backup" (all stock data, month tabs, every entry)
-   - Drive folder "GCS Advance IMS - Backup" > Uploads (every bill & register photo)
+   - Google Sheet "Advance Inventory Management System - Backup" (all stock data, month tabs, every entry)
+   - Drive folder "Advance Inventory Management System - Backup" > Uploads (every bill & register photo)
    When you click Run / Deploy, Google asks to allow Gmail, Drive and Sheets - allow all.
 
 
@@ -197,7 +197,7 @@ PART H - Low stock -> Purchase Process FMS in GCS Autopilot   (10 min)
  back up (purchase entered or physical count).
 
  1. Open GCS Autopilot and log in as admin. Left menu > API keys.
- 2. New key: name  Advance IMS , tick  "Start FMS runs"  and  "Read tasks" ,
+ 2. New key: name  Inventory System , tick  "Start FMS runs"  and  "Read tasks" ,
     acting as the person who should appear as the one assigning the purchase
     (e.g. you). Create. COPY the key (starts with gcs_) - it is shown only once.
  3. In Render > gcs-advance-ims > Environment > add / edit:

@@ -1,5 +1,5 @@
 @echo off
-title GCS Advance IMS - local test
+title Advance Inventory Management System - local test
 cd /d "%~dp0"
 set PY=
 python --version >nul 2>&1 && set PY=python

@@ -1,4 +1,4 @@
-"""GCS Advance IMS System - stock management for Bodyzone and Spa Kora."""
+"""Advance Inventory Management System - Bodyzone & SPA Kora."""
 import io
 import json
 import logging
@@ -187,7 +187,7 @@ def get_company(slug):
 
 @app.context_processor
 def inject():
-    return dict(me=g.get("user"), STATUS_LABEL=stock.STATUS_LABEL, today=stock.today(), timedelta=timedelta,
+    return dict(APP_NAME="Advance Inventory Management System", APP_TAG="Bodyzone & SPA Kora", me=g.get("user"), STATUS_LABEL=stock.STATUS_LABEL, today=stock.today(), timedelta=timedelta,
                 using_supabase=storage.using_supabase())
 
 
@@ -699,8 +699,8 @@ def stock_count(slug):
 @app.route("/admin/test-email", methods=["POST"])
 @admin_required
 def test_email():
-    ok = mailer.send("Test email - GCS Advance IMS",
-                     "<p>This is a test email from the GCS Advance IMS System. Email alerts are working.</p>")
+    ok = mailer.send("Test email - Advance Inventory Management System",
+                     "<p>This is a test email from the Advance Inventory Management System (Bodyzone & SPA Kora). Email alerts are working.</p>")
     flash("Test email sent - check the inbox (and spam folder)." if ok else
           f"Email NOT sent. Mail provider is '{mailer.provider()}'. Check the settings in Render (see the guide).",
           "success" if ok else "error")

@@ -33,7 +33,7 @@ def send(subject, html_body, to=None):
         if p == "appsscript":
             r = requests.post(os.environ["MAIL_WEBHOOK_URL"], json={
                 "key": os.environ.get("MAIL_WEBHOOK_KEY", ""), "to": ",".join(to),
-                "subject": subject, "html": html_body}, timeout=30)
+                "subject": subject, "html": html_body, "name": "Advance Inventory Management System"}, timeout=30)
             ok = r.ok and '"ok":true' in r.text.replace(" ", "")
             if not ok:
                 log.error("Apps Script mail failed: %s %s", r.status_code, r.text[:300])
@@ -41,7 +41,7 @@ def send(subject, html_body, to=None):
         if p == "brevo":
             r = requests.post("https://api.brevo.com/v3/smtp/email", headers={
                 "api-key": os.environ["BREVO_API_KEY"], "content-type": "application/json"}, json={
-                "sender": {"email": os.environ["MAIL_FROM"], "name": "GCS Advance IMS"},
+                "sender": {"email": os.environ["MAIL_FROM"], "name": "Advance Inventory Management System"},
                 "to": [{"email": e} for e in to], "subject": subject, "htmlContent": html_body},
                 timeout=30)
             if not r.ok:
@@ -82,6 +82,6 @@ Suggested order = quantity needed to get back to one month's requirement.</p>"""
         parts.append("</table>")
     if app_url:
         parts.append(f'<p style="margin-top:18px"><a href="{esc(app_url)}" style="background:#16a34a;color:#fff;'
-                     'padding:10px 16px;border-radius:8px;text-decoration:none">Open Advance IMS</a></p>')
-    parts.append('<p style="color:#999;font-size:12px;margin-top:20px">Automatic email from GCS Advance IMS System.</p></div>')
+                     'padding:10px 16px;border-radius:8px;text-decoration:none">Open Inventory System</a></p>')
+    parts.append('<p style="color:#999;font-size:12px;margin-top:20px">Automatic email from Advance Inventory Management System - Bodyzone & SPA Kora.</p></div>')
     return "".join(parts)

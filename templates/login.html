@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Sign in · GCS Advance IMS{% endblock %}
+{% block title %}Sign in · {{ APP_NAME }}{% endblock %}
 {% block bgintensity %}1{% endblock %}
 {% block body %}
 <div class="login-page">
   <form class="login-box" method="post">
     <div class="login-logos"><img src="{{ url_for('static', filename='img/bodyzone.png') }}" alt="Bodyzone"><span class="div"></span><img src="{{ url_for('static', filename='img/spakora.png') }}" alt="Spa Kora"></div>
-    <h1 style="text-align:center">GCS Advance IMS</h1>
-    <p>Inventory Management · Bodyzone &amp; Spa Kora</p>
+    <h1 style="text-align:center">{{ APP_NAME }}</h1>
+    <p>{{ APP_TAG }}</p>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="u">Username</label>
     <input class="input" id="u" name="username" autocomplete="username" required autofocus>

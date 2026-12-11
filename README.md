@@ -1,4 +1,6 @@
-# GCS Advance IMS System
+# Advance Inventory Management System
+
+Bodyzone & SPA Kora
 
 Password-protected stock management for **Bodyzone Fitness & Spa** and **Spa Kora**.
 

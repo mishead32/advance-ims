@@ -2,9 +2,9 @@
 
 The backup goes through the same Google Apps Script as the emails
 (apps_script/MailRelay.gs), so it is saved in YOUR Google Drive:
-  - Google Sheet "GCS Advance IMS - Backup": one tab per company per month in the
+  - Google Sheet "Advance Inventory Management System - Backup": one tab per company per month in the
     old IMS layout, plus "Transactions" (every entry) and "Items".
-  - Drive folder "GCS Advance IMS - Backup/Uploads/...": every bill and register photo.
+  - Drive folder "Advance Inventory Management System - Backup/Uploads/...": every bill and register photo.
 """
 import base64
 import logging
@@ -85,7 +85,7 @@ def warn_if_full(app_url=""):
         return False
     rows = "".join(f"<li><b>{u['name']}</b>: {u['used_mb']} MB of {u['limit_mb']:g} MB "
                    f"(<b>{u['pct']:.0f}%</b>)</li>" for u in full)
-    ok = mailer.send("Storage almost full - GCS Advance IMS",
+    ok = mailer.send("Storage almost full - Advance Inventory Management System",
                      f"<div style='font-family:Arial'><h2>Storage {full[0]['pct']:.0f}% full</h2><ul>{rows}</ul>"
                      "<p>Nothing is lost. To free space: Admin panel &rarr; Storage &rarr; "
                      "<b>Free up space</b> (removes old photos that are already safe in Google Drive), "
@@ -180,7 +180,7 @@ def run_backup():
         return "already running"
     try:
         tabs = _sheet_tabs()
-        res = _call({"action": "backup_sheet", "tabs": tabs})
+        res = _call({"action": "backup_sheet", "tabs": tabs, "title": "Advance Inventory Management System - Backup"})
         Setting.put("backup_sheet_url", res.get("url", ""))
         db.session.commit()
         done, failed = 0, 0

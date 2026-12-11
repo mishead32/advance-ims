@@ -1,4 +1,4 @@
-# Render blueprint for GCS Advance IMS System.
+# Render blueprint for the Advance Inventory Management System (Bodyzone & SPA Kora).
 # Render reads this file when you choose "New > Blueprint" and pick your GitHub repo.
 services:
   - type: web

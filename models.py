@@ -1,4 +1,4 @@
-"""Database tables for the Advance IMS System."""
+"""Database tables for the Advance Inventory Management System."""
 from datetime import datetime
 
 from flask_sqlalchemy import SQLAlchemy

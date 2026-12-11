@@ -111,7 +111,7 @@
   {% if backup_last %}<p class="note">Last backup: {{ backup_last }}</p>{% endif %}
   {% if waiting %}<p class="note">{{ waiting }} photo(s) not yet copied to Google Drive.</p>{% endif %}
   <ul class="note">
-    <li>Every night: all stock data to the Google Sheet <b>"GCS Advance IMS - Backup"</b> and every new bill / register photo to the Drive folder of the same name.</li>
+    <li>Every night: all stock data to the Google Sheet <b>"Advance Inventory Management System - Backup"</b> and every new bill / register photo to the Drive folder of the same name.</li>
   </ul>
   <div class="actions">
     <form method="post" action="{{ url_for('backup_now') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn primary">Back up now</button></form>
