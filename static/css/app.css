@@ -1,5 +1,5 @@
 :root{
-  --bg:#0a0c14; --bg2:#121624; --panel:rgba(22,24,36,.80); --th:#1c1f2e; --stick:#141724; --th-text:#f3e6c4; --panel2:rgba(255,255,255,.09);
+  --bg:#0a0c14; --bg2:#121624; --panel:rgba(22,24,36,.93); --th:#1c1f2e; --stick:#141724; --th-text:#f3e6c4; --panel2:rgba(255,255,255,.09);
   --line:rgba(255,255,255,.12); --text:#eef1f8; --mute:#9aa3b8;
   /* GCS default: Bodyzone gold + Spa Kora pink */
   --brand:#e2b84a; --brand2:#e99aae; --brand-rgb:226,184,74; --glow1:#4a3a12; --glow2:#4a2234;
@@ -82,7 +82,7 @@ select.input option{background:var(--stick)}
 /* company cards with 3D tilt */
 .companies{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:26px;perspective:1200px}
 .ccard{position:relative;padding:26px;border-radius:24px;cursor:pointer;color:var(--text);
-  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(34,36,50,.97),rgba(16,18,28,.97));border:1px solid var(--line);
   box-shadow:var(--shadow);transform-style:preserve-3d;transition:transform .15s ease-out,box-shadow .3s;
   animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
 .ccard:nth-child(2){animation-delay:.12s}
@@ -197,16 +197,16 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:22px 0}
 
 /* ---- company themes (from the logos) ---- */
 body.theme-bodyzone{--brand:#e2b84a;--brand2:#f4e07a;--brand-rgb:226,184,74;--grad1:#b07a22;--grad2:#f0d574;
-  --glow1:#4d3a10;--glow2:#2e2410;--on-brand:#1a1205;--bg:#0b0a08;--panel:rgba(30,26,18,.80);--th:#2b2412;--stick:#1a1710;--th-text:#f4e07a}
+  --glow1:#4d3a10;--glow2:#2e2410;--on-brand:#1a1205;--bg:#0b0a08;--panel:rgba(30,26,18,.93);--th:#2b2412;--stick:#1a1710;--th-text:#f4e07a}
 body.theme-spakora{--brand:#e99aae;--brand2:#3b8fb0;--brand-rgb:233,154,174;--grad1:#d97a94;--grad2:#16425b;
-  --glow1:#4a1f2e;--glow2:#0f3446;--on-brand:#fff;--bg:#080d12;--panel:rgba(18,30,40,.80);--th:#16425b;--stick:#0f1c26;--th-text:#fbe3ea}
+  --glow1:#4a1f2e;--glow2:#0f3446;--on-brand:#fff;--bg:#080d12;--panel:rgba(18,30,40,.93);--th:#16425b;--stick:#0f1c26;--th-text:#fbe3ea}
 .top .logo img{height:36px;width:auto;display:block}
 .top .logo .gcs{display:flex;gap:6px;align-items:center}
 .top .logo .gcs img{height:26px}
 .login-logos{display:flex;justify-content:center;align-items:center;gap:22px;margin:4px 0 12px}
 .login-logos img{height:64px;width:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.4))}
 .login-logos .div{width:1px;height:48px;background:var(--line)}
-.ccard.bz{--brand:#e2b84a;--brand-rgb:226,184,74}
-.ccard.sk{--brand:#e99aae;--brand-rgb:233,154,174}
+.ccard.bz{--brand:#e2b84a;--brand-rgb:226,184,74;background:linear-gradient(160deg,rgba(44,38,22,.97),rgba(18,16,12,.97));border-color:rgba(226,184,74,.25)}
+.ccard.sk{--brand:#e99aae;--brand-rgb:233,154,174;background:linear-gradient(160deg,rgba(40,26,38,.97),rgba(12,22,30,.97));border-color:rgba(233,154,174,.25)}
 .ccard .clogo img{max-height:90px;max-width:220px;width:auto}
 @media(max-width:700px){.top .logo .gcs img{height:20px}}
