@@ -106,3 +106,28 @@ function backupFile_(d) {
 function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
+
+/* ------------------------------------------------------------------
+ * KEEP THE WEBSITE AWAKE (8 AM - 10 PM India time)
+ * The free Render website sleeps after 15 minutes without visitors and then
+ * takes ~1 minute to open. This pings it every 10 minutes during working hours.
+ * Run setupKeepAwake() ONCE (choose it at the top, click Run, allow).
+ * ------------------------------------------------------------------ */
+var SITE_URL = 'https://gcs-advance-ims.onrender.com';
+
+function setupKeepAwake() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'keepAwake') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('keepAwake').timeBased().everyMinutes(10).create();
+  keepAwake();
+  Logger.log('Keep-awake is ON: every 10 minutes, 8 AM - 10 PM India time.');
+}
+
+function keepAwake() {
+  var hour = Number(Utilities.formatDate(new Date(), 'Asia/Kolkata', 'H'));
+  if (hour < 8 || hour >= 22) return;  // let it sleep at night (saves Render free hours)
+  try {
+    UrlFetchApp.fetch(SITE_URL + '/health', { muteHttpExceptions: true, followRedirects: true });
+  } catch (e) { /* the site may still be waking up - next ping will catch it */ }
+}
